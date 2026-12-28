@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Ajudante de Pesca</title>
+<meta name="claude:search" content="Aplicação de pesca em português. A pessoa escolhe um sítio de uma lista e a hora, a página recolhe a previsão das ondas, do vento e da maré, indica a melhor hora do dia e diz que linha, chumbada e isco levar, com lista para marcar e aviso de segurança. Tem um desenho da montagem debaixo de água que muda com as ondas. Também: calculadora de surfcasting, lista de material de pesca.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062a30);--ink:light-dark(#08323a,#e9f6f4);--soft:light-dark(#3f636a,#a9cbcb);--sea:light-dark(#0b7580,#0d5a64);--deep:light-dark(#07525c,#04383f);--sand:light-dark(#f3dca6,#3b3a2a);--line:light-dark(#a9c3c5,#2f6067);--red:light-dark(#c92a1c,#ff8372);--field:light-dark(#fff,#0a3b43);--sky:light-dark(#cfeeee,#0a424b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}p{margin:0}
+.band{padding:28px max(16px,calc((100vw - 1160px)/2))}
+.top{background:var(--sky);padding-bottom:20px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-top:18px}
+.wide{grid-column:span 2}@media(max-width:360px){.wide{grid-column:auto}}
+label,legend{font-weight:600;font-size:15px;display:block;padding:0}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input:not([type=range],[type=radio],[type=checkbox]),select{width:100%;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 10px;margin-top:4px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:light-dark(#0b7580,#4fc3c8);display:block}
+button{min-height:46px;border-radius:6px;border:1px solid var(--ink);background:none;padding:8px 16px;font-weight:600;cursor:pointer}
+button.main{background:#0b7580;border-color:#0b7580;color:#fff}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#saved{display:flex;flex-wrap:wrap;gap:8px}#saved:not(:empty){margin-top:12px}#saved span{display:flex}#saved button{background:var(--field);border-color:var(--line)}#saved button:first-child{border-radius:6px 0 0 6px}#saved button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.small{font-size:14px;color:var(--soft);max-width:70ch}
+#scene{display:block;width:100%;height:clamp(270px,40vw,400px);background:var(--sky)}
+#scene text{font:600 15px Barlow,sans-serif}
+#warn{padding-block:16px;font-weight:500}#warn.ok{background:var(--sand)}#warn.care{background:#ffd23f;color:#2b2300}#warn.stop{background:#b92316;color:#fff}#warn b{font:700 22px/1.2 "Barlow Semi Condensed",sans-serif;display:block}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:28px;background:var(--deep);color:#fff}
+.ans h2{font:600 17px/1.3 Barlow,sans-serif}.ans .big{font-size:clamp(34px,4.6vw,50px);margin:4px 0 8px}.ans p+p{margin-top:8px}
+.best{background:var(--sand);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px 40px;align-items:center}.best h2{font:600 17px/1.3 Barlow,sans-serif}.best .big{font-size:clamp(34px,4.6vw,50px);margin:4px 0 8px}.best button{margin-top:14px}#tide{display:block;width:100%;height:150px}#tide text{paint-order:stroke;stroke:var(--sand);stroke-width:5px;stroke-linejoin:round;font:600 14px Barlow,sans-serif;fill:var(--ink)}
+#wg{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}#wg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}#wg input{max-width:420px}
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px 32px;margin-top:18px}
+.cond output{display:block;font:700 34px/1.15 "Barlow Semi Condensed",sans-serif}.cond output.wait{font-size:20px;line-height:39px;color:var(--soft)}
+fieldset{border:0;padding:0;margin:0}.seg{display:flex;margin-top:6px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}.seg span{display:grid;place-items:center;min-height:44px;padding:4px 6px;text-align:center}
+.seg input:checked+span{background:#0b7580;color:#fff}.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:-3px}
+#src{margin-top:12px}#src a{color:inherit}
+.list{background:var(--sand)}.list ul{list-style:none;margin:14px 0 0;padding:0;columns:2 340px;column-gap:40px}
+.list li{break-inside:avoid;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.list li label{display:flex;gap:12px;align-items:flex-start;padding:11px 0;font-weight:500;font-size:16px;cursor:pointer}.list li input{width:22px;height:22px;flex:none;margin:1px 0;accent-color:var(--deep)}
+.list li small{display:block;font-size:14px;font-weight:400}.list li :checked+span{text-decoration:line-through;opacity:.65}
+.foot p+p{margin-top:10px}.foot a{color:inherit}
+.kit h2{margin-bottom:16px}#kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px 32px;align-items:start}.kit figure{margin:0}.kit svg{display:block;width:100%;background:#e4f1ee;border-radius:6px}.kit .rig svg{max-height:520px}.kit figcaption{margin-top:8px;font-size:15px}.kit figcaption b{display:block;font-size:17px}.baits{display:grid;gap:24px}@media(min-width:700px){.baits svg{height:210px}}
+#zb{margin-top:18px;padding:16px;border-radius:6px;background:var(--field)}#zb h2{font:600 17px/1.3 Barlow,sans-serif}#zb .big{font-size:clamp(28px,4vw,40px);margin:4px 0 6px}#zb p{max-width:70ch}#zb button{margin-top:12px}#zb ul{list-style:none;margin:12px 0 0;padding:0;font-size:15px}#zb li{border-top:1px solid var(--line);padding:8px 0}#zb li b{font-weight:600}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="band top"><h1>Ajudante de Pesca</h1>
+<div class="row">
+<label class="wide">Zona<select id="zona"></select></label>
+<label class="wide">Sítios conhecidos<select id="known"></select></label>
+<label>Tipo de sítio<select id="type" data-k="type"><option value="praia">Praia</option><option value="rocha">Rocha</option><option value="porto">Porto ou pontão</option><option value="ria">Ria ou estuário</option><option value="doce">Rio ou barragem</option></select></label>
+<label>Dia<input id="date" data-k="date" type="date"></label>
+<label>Chegada<input id="time" data-k="time" type="time"></label>
+<label>Duração<select id="dur" data-k="dur"><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option></select></label>
+<label>Peixe<select id="fish" data-k="fish"></select></label>
+<label>A cana lança até<select id="rod" data-k="rod"><option value="40">40 g</option><option value="60">60 g</option><option value="80">80 g</option><option value="100">100 g</option><option value="120">120 g</option><option value="150">150 g</option><option value="170">170 g</option><option value="200">200 g</option><option value="250">250 g</option></select></label>
+</div>
+<div class="acts"><button class="main" id="go">Atualizar previsão</button><button id="keep">Guardar este sítio</button></div>
+<section id="zb" aria-live="polite" hidden></section>
+<div id="saved" aria-label="Sítios guardados"></div>
+<p class="small" id="rule" style="margin-top:6px"></p></header>
+<svg id="scene" role="img" aria-label="Desenho da montagem na água"></svg>
+<div class="band" id="warn" role="status"></div>
+<main><section class="band best" id="best"><div><h2>Melhor hora pela maré</h2><p class="big" id="b-when"></p><p id="b-why"></p><button id="b-use">Usar esta hora</button></div><svg id="tide" role="img" aria-label="Maré ao longo do dia"></svg></section>
+<section class="band ans" id="ans" aria-live="polite"></section>
+<section class="band kit"><h2>Como montar</h2><div id="kit"></div></section>
+<section class="band"><h2>Condições nessa altura</h2><p class="small" id="auto" style="margin-top:8px"></p><p class="small" id="src" role="status" style="margin-top:8px"></p>
+<div class="cond">
+<label class="salt">Altura das ondas<output id="o-wave"></output><input id="wave" data-k="wave" type="range" min="0" max="5" step="0.1"></label>
+<label class="salt">Período das ondas<output id="o-per"></output><input id="per" data-k="per" type="range" min="3" max="20"></label>
+<label>Força do vento<output id="o-wind"></output><input id="wind" data-k="wind" type="range" min="0" max="80"></label>
+<fieldset><legend>Vento</legend><div class="seg" data-s="rel" data-o="frente:De frente,lado:De lado,costas:Pelas costas"></div></fieldset>
+<fieldset><legend>Água</legend><div class="seg" data-s="clear" data-o="limpa:Limpa,tapada:Tapada,turva:Turva"></div></fieldset>
+</div>
+<details id="wg" hidden><summary id="wg-t">Ligar ao Windguru</summary><p class="small">Usa a API oficial do Windguru, incluída no Windguru PRO. Cria a chave nas <a href="https://www.windguru.cz/settings.php?open=set_api">definições da tua conta</a> e cola-a aqui. Fica guardada só neste aparelho. O plano pessoal permite 10 sítios diferentes por dia e 40 por mês.</p>
+<label style="margin-top:12px">Chave do Windguru<input id="wgkey" type="password" autocomplete="off" spellcheck="false" placeholder="wg_…"></label><div class="acts"><button class="main" id="wg-save">Guardar chave</button><button id="wg-del">Remover chave</button></div><p class="small" id="wg-msg" role="status" style="margin-top:8px"></p></details></section>
+<section class="band list"><h2>Para meter no saco</h2><ul id="list"></ul><div class="acts"><button id="copy">Copiar lista</button><button id="clear">Desmarcar tudo</button></div></section>
+<section class="band foot small"><p>Os pesos, diâmetros e iscos vêm de regras práticas de pesca à linha, não de medições no local. Os peixes de cada sítio são uma seleção para esta app, ordenada pelas condições do dia e pelo inquérito <a href="https://www.dgrm.pt/documents/20143/675781/Relat%C3%B3rio+0.+GLOBAL+FINAL.pdf/ca9a181d-caee-1dad-44e5-1e9cbdcccd86">Pesca Lúdica 2021-22 da DGRM</a>. Se a chumbada arrastar, sobe um tamanho dentro do limite da cana.</p>
+<p>Antes de sair, vê os avisos no <a href="https://www.ipma.pt">IPMA</a>. Para licença, tamanhos mínimos, defesos e limites, vê a <a href="https://www.dgrm.pt">DGRM</a> (mar) ou o <a href="https://www.icnf.pt">ICNF</a> (águas interiores).</p></section></main>
+<script id="engine">
+const FISH={
+robalo:{n:'Robalo',at:'praia rocha porto ria',hook:'1/0 a 3/0',l:[.28,.33,.37],len:'1,2 a 1,5 m'},
+sargo:{n:'Sargo',at:'praia rocha porto',hook:'4 a 1',l:[.22,.26,.30],len:'60 a 90 cm'},
+dourada:{n:'Dourada',at:'praia rocha porto ria',hook:'1 a 1/0, reforçado',l:[.26,.28,.32],len:'1,5 a 2 m'},
+linguado:{n:'Linguado',at:'praia ria',hook:'6 a 4, haste longa',l:[.22,.24,.26],len:'50 a 80 cm'},
+corvina:{n:'Corvina',at:'praia ria',hook:'4/0 a 6/0',l:[.50,.55,.60],len:'1 a 1,5 m'},
+choco:{n:'Choco',at:'porto ria',hook:'',l:[.25,.28,.30],len:'50 cm'},
+carapau:{n:'Carapau',at:'porto rocha',hook:'10 a 8',l:[.16,.18,.20],len:'40 a 60 cm'},
+cavala:{n:'Cavala',at:'porto rocha',hook:'6 a 4',l:[.20,.22,.25],len:'50 a 70 cm'},
+carpa:{n:'Carpa',at:'doce',hook:'6 a 4',l:[.25,.28,.30],len:'20 a 30 cm'},
+barbo:{n:'Barbo',at:'doce',hook:'8 a 6',l:[.20,.22,.25],len:'50 a 70 cm'},
+achiga:{n:'Achigã',at:'doce',hook:'2/0 a 4/0 para vinil',l:[.25,.28,.30],len:'80 cm'}};
+// % de pescadores que apanharam cada espécie em 12 meses: DGRM, Pesca Lúdica 2021-22, figura 76. "choco" junta polvo, choco e lula
+const CATCH={pt:['no país',{sargo:69,robalo:52,dourada:32,choco:23,carapau:7,cavala:5}],
+sc:['em Sintra-Cascais',{sargo:85,robalo:43,dourada:24,choco:18,carapau:6,cavala:4}],
+gl:['na Grande Lisboa',{sargo:77,robalo:47,dourada:24,choco:29,carapau:6,cavala:4,corvina:3}],
+pe:['em Peniche',{sargo:75,robalo:33,dourada:24,choco:22,carapau:25,cavala:15}]};
+const mm=x=>x.toFixed(2).replace('.',',')+' mm',dec=x=>String(x).replace('.',',');
+const steps=(v,cuts,out)=>out[cuts.filter(c=>v>=c).length];
+// nascer e pôr do sol aproximados para o centro de Portugal, na hora local do aparelho
+function sun(d){const n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),r=Math.PI/180,la=39.5*r,
+ de=-23.44*r*Math.cos(2*Math.PI*(n+10)/365),b=2*Math.PI*(n-81)/364,eq=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b),
+ h=Math.acos((Math.sin(-.833*r)-Math.sin(la)*Math.sin(de))/(Math.cos(la)*Math.cos(de)))/r/15,noon=12+8.8/15-eq/60-d.getTimezoneOffset()/60;return[noon-h,noon+h]}
+function tide(d){const m=29.530588,a=(((d-Date.UTC(2000,0,6,18,14))/864e5-1.5)%(m/2)+m/2)%(m/2),k=Math.min(a,m/2-a);return k<=2.4?'viva':k>=5?'morta':'média'}
+const hm=v=>{const m=Math.round(((v%24)+24)%24*60)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+// preenche a maré antes e depois do que foi publicado (meia maré: cerca de 6h12)
+function fullTide(l){const a=l.map(x=>({...x})).sort((x,y)=>x.h-y.h),o=t=>t=='cheia'?'vazia':'cheia';while(a[0].h>-3)a.unshift({h:a[0].h-6.21,t:o(a[0].t),est:1});while(a.at(-1).h<30)a.push({h:a.at(-1).h+6.21,t:o(a.at(-1).t),est:1});return a}
+const level=(a,h)=>{const i=a.findIndex(x=>x.h>=h),p=a[Math.max(0,i-1)],q=a[Math.max(1,i)],k=(h-p.h)/(q.h-p.h||1),c=(1-Math.cos(Math.PI*k))/2;return p.t=='vazia'?c:1-c};
+// melhor janela do dia: últimas 3 h da enchente e hora e meia depois da cheia, com bónus ao nascer e pôr do sol
+function bestTime(S,list,now){const[y,mo,da]=S.date.split('-').map(Number),d=new Date(y,mo-1,da,12),[sr,ss]=sun(d),dur=+S.dur,fresh=S.type=='doce';if(!fresh&&!list?.length)return null;
+ const T=fresh?[]:fullTide(list),hi=T.filter(x=>x.t=='cheia'),same=now&&now.getFullYear()==y&&now.getMonth()==mo-1&&now.getDate()==da,from=Math.max(5,same?Math.ceil((now.getHours()+now.getMinutes()/60+.5)*2)/2:0);
+ const val=h=>{let v=0;if(!fresh)for(const x of hi){const k=h-x.h;if(k>=-3&&k<=0)v=Math.max(v,k>=-2?1:.7);else if(k>0&&k<=1.5)v=Math.max(v,.8)}const tw=Math.min(Math.abs(h-sr),Math.abs(h-ss))<=1,nt=h<sr-1||h>ss+1;return v+(tw?.45:0)-(nt?(S.type=='rocha'?.6:.15):0)};
+ let all=[];for(let a=from;a+dur<=24;a+=.5){let t=0;for(let i=0;i<=dur*4;i++)t+=val(a+i/4);all.push({a,v:t/(dur*4+1)})}
+ if(!all.length)return{none:true,T,sr,ss};
+ const top=all.reduce((p,c)=>c.v>p.v+1e-9?c:p),b=top.a+dur,alt=all.filter(x=>x.a>=b||x.a+dur<=top.a).reduce((p,c)=>!p||c.v>p.v?c:p,null);
+ const h=hi.filter(x=>x.h>=top.a-1.5&&x.h<=b+2).sort((p,q)=>Math.abs(p.h-(top.a+b)/2)-Math.abs(q.h-(top.a+b)/2))[0],tw=[[sr,'o nascer do sol'],[ss,'o pôr do sol']].filter(x=>x[0]>=top.a-1&&x[0]<=b+1).map(x=>x[1]);
+ return{a:top.a,b,h,tw,alt:alt&&alt.v>=top.v*.6&&alt.v>.3?alt:null,T,sr,ss}}
+function plan(S){
+ const [y,mo,da]=S.date.split('-').map(Number),[H,M]=S.time.split(':').map(Number),d=new Date(y,mo-1,da,H,M),h0=H+M/60,dur=+S.dur,[sr,ss]=sun(d),T=S.type,salt=T!='doce';
+ let night=0,dusk=0,day=0;for(let i=0;i<=dur*4;i++){const h=(h0+i/4)%24;if(Math.min(Math.abs(h-sr),Math.abs(h-ss))<=1)dusk++;else if(h<sr||h>ss)night++;else day++}
+ const tot=night+dusk+day,N=night/tot,U=dusk/tot,D=day/tot,ti=tide(d),w=salt?+S.wave:0,wi=+S.wind,ex=T=='ria'?0:w,cold=mo<=3||mo>=11,warm=mo>=5&&mo<=10;
+ const sc={robalo:2+(ex>=.8&&ex<=2.5)*2+U*2+N+(S.clear!='limpa')+cold,sargo:2+(T!='praia')*2+(ex>=.7&&ex<=2)*1.5+D+cold,dourada:1.5+warm*2.5+(ex<1)*1+D*1.5+(S.clear=='limpa')*.5+(T=='ria'),linguado:1.5+N*3+(ex<1.3)+(T=='ria')+cold*.5,corvina:.5+(mo>=4&&mo<=9)*2.5+N+U+(T=='ria')*1.5,choco:1+(mo>=2&&mo<=6)*2.5+(S.clear=='limpa')*1.5+(wi<20)*.5,carapau:1.5+(T=='porto')*1.5+N+U+(ex<1.2)*.5,cavala:1+(T=='porto')+warm*1.5+D*.5+(ex<1.2)*.5,carpa:2+warm*1.5+(S.clear!='limpa')*.5,barbo:2+(mo>=3&&mo<=6)+cold*.5,achiga:1.5+(mo>=3&&mo<=10)*2+U*1.5-N*2};
+ const zone=CATCH[S.zone]||CATCH.pt;if(salt)for(const k in zone[1])sc[k]+=zone[1][k]*.04;
+ const fits=k=>FISH[k].at.split(' ').includes(T),both=(S.local||[]).filter(fits),
+ ok=(S.local&&S.own?[...S.local]:both.length?both:Object.keys(FISH).filter(fits)).sort((a,b)=>sc[b]-sc[a]),f=ok.includes(S.fish)?S.fish:ok[0],F=FISH[f];
+ const tech=f=='choco'?'toneira':f=='achiga'?'amostra':(T=='rocha'&&f!='dourada')||(T=='porto'&&['sargo','carapau','cavala'].includes(f))?'boia':'fundo';
+ const rough=ex>=1.3||(S.rel=='lado'&&wi>=25&&T=='praia')||(T=='ria'&&ti=='viva');
+ // chumbada
+ let g,why=[],kind,cap=+S.rod,short=false;
+ const add=(c,n,t)=>{if(c){g+=n;why.push(t)}};
+ if(tech=='boia'){g=steps(ex,[.7,1.2,1.8],[6,10,15,20]);why.push('ondas de '+dec(w)+' m');add(wi>=30,5,'vento forte');kind='em chumbo de correr, para uma boia de '+g+' g'}
+ else if(tech=='toneira'){g=T=='ria'?{viva:40,média:30,morta:20}[ti]:20;why.push('maré '+ti);kind='em chumbo pera, no fundo da montagem'}
+ else if(tech=='amostra'){g=wi>=25?10:7;why.push('vento de '+wi+' km/h');kind='em chumbo bala, para o vinil'}
+ else{
+  if(T=='praia'){g=100;add(ex>=.7,steps(ex,[1.2,1.8,2.5],[20,40,60,80]),'ondas de '+dec(w)+' m')}
+  else if(T=='rocha'){g=80;add(ex>=.8,ex>=1.5?40:20,'ondas de '+dec(w)+' m')}
+  else if(T=='porto'){g=50;add(ex>=1.2,20,'ondas de '+dec(w)+' m')}
+  else if(T=='ria'){g={viva:90,média:70,morta:50}[ti];why.push('corrente de maré '+ti)}
+  else g=f=='carpa'?60:30;
+  if(T!='doce')add(S.rel=='lado'&&wi>=20,wi>=35?20:10,'vento de lado');
+  add(S.rel=='frente'&&wi>=25,10,'vento de frente');if(T=='praia')add(ti=='viva',10,'maré viva');
+  g=[20,30,40,50,60,70,80,90,100,110,120,130,150,170,200].find(x=>x>=g)||200;
+  if(!why.length)why.push('condições calmas');
+  kind=T=='rocha'?'com linha fusível, para perder só o chumbo':rough?'aranha, com grampos para segurar no fundo':T=='doce'?'pera ou em linha':'pirâmide ou bomba, sem grampos'}
+ const need=g;if(tech=='fundo'&&g>cap){g=cap;short=true}
+ // linhas
+ const ci={limpa:0,tapada:1,turva:2}[S.clear],est0=F.l[ci];
+ let est=est0,main,lead=null;
+ if(tech=='boia')main=f=='robalo'?.35:f=='carapau'?.22:ex>=1.2?.30:.26;else if(tech=='toneira')main=.25;else if(tech=='amostra')main=.28;
+ else if(T=='praia'){main=f=='corvina'?.40:ex>=1.8?.35:ex>=.9?.30:.28;lead=steps(g,[90,115,145,175],[.45,.50,.57,.62,.70])}
+ else if(T=='rocha'){main=.40;lead=g>=90?.57:null}else {main=f=='corvina'?.40:T=='doce'?(f=='carpa'?.30:.25):.30;if(f=='corvina')lead=.62}
+ if(!lead)est=Math.min(est,main);
+ // isco
+ const cast=dur*3,mov=ex>=1.2||S.clear=='turva',B=(n,q,t)=>({n,q,t});
+ const cas=B('Casulo',`cerca de ${cast*2} casulos`,'Enfia inteiro, com a ponta solta a mexer.'),sar=B('Sardinha',`cerca de ${Math.ceil(cast*.7)} sardinhas frescas`,'Corta em filetes e ata com fio elástico.'),mex=B('Mexilhão',`cerca de ${cast*3} mexilhões`,'Tira da casca e ata com fio elástico.'),cam=B('Camarão',`cerca de ${cast*2} camarões`,'Descasca se só houver toques pequenos.'),car=B('Caranguejo',`cerca de ${cast} caranguejos pequenos`,'Tira as pinças e ata ao anzol.'),lin=B('Lingueirão',`cerca de ${Math.ceil(cast*.6)} lingueirões`,'Ata com fio elástico para aguentar o lançamento.'),min=B('Minhoca do mar',`cerca de ${cast*2} minhocas`,'Enfia ao longo da haste e deixa a ponta livre.'),lul=B('Lula',`cerca de ${Math.ceil(cast*.5)} lulas pequenas`,'Usa em tiras compridas ou inteira.'),mil=B('Milho cozido','1 lata grande','Dois a quatro grãos por anzol. Atira um punhado para engodar.'),terra=B('Minhoca da terra',`cerca de ${cast*2} minhocas`,'Usa duas no mesmo anzol.');
+ const bait={robalo:tech=='boia'?(mov?[sar,cam]:[cam,cas]):mov?[sar,cas]:[cas,min],sargo:mov?[mex,sar]:[cam,mex],dourada:mov?[lin,car]:[car,lin],linguado:[min,cas],corvina:[lul,sar],carapau:[B('Camarão em pedaços',`cerca de ${cast*2} camarões`,'Pedaços pequenos, do tamanho do anzol.'),B('Tiras de sardinha',`cerca de ${Math.ceil(cast*.4)} sardinhas`,'Corta tiras finas. As sobras servem de engodo.')],cavala:[B('Tiras de sardinha',`cerca de ${Math.ceil(cast*.5)} sardinhas`,'Corta tiras finas. As sobras servem de engodo.'),B('Camarão em pedaços',`cerca de ${cast*2} camarões`,'Pedaços pequenos chegam.')],choco:[B('Toneira',`4 toneiras, tamanhos 2.5 e 3.0`,S.clear=='limpa'?'Cores naturais com a água limpa.':'Laranja ou rosa com a água '+S.clear+'.'),B('Palhaço',"2 palhaços",'Recolhe devagar, junto ao fundo.')],carpa:[mil,B('Boilies','250 g','Monta no cabelo, fora do anzol.')],barbo:[terra,mil],achiga:[B('Vinil','10 vinis de 10 a 13 cm',S.clear=='limpa'?'Verdes e castanhos com a água limpa.':'Escuros ou chartreuse com a água '+S.clear+'.'),B('Spinnerbait','2 de 10 a 14 g','Boa escolha com vento e água tapada.')]}[f];
+ const baitWhy={robalo:mov?'O cheiro chama o robalo quando ele vê mal.':'Com a água mais parada, resulta melhor um isco vivo e discreto.',sargo:mov?'O mar mexido solta mexilhão, e o sargo procura-o.':'O camarão resulta bem com mar calmo.',dourada:'A casca dura afasta os peixes pequenos.',linguado:'O linguado come vermes junto ao fundo.',corvina:'Um isco grande seleciona peixe grande.',choco:'O choco ataca pela vista.',carapau:'O carapau tem boca pequena e anda em cardume.',cavala:'O cheiro junta o cardume.',carpa:'É barato, doce e fica bem no fundo.',barbo:'O barbo procura comida no fundo.',achiga:'O achigã caça junto a paus, pedras e margens.'}[f];
+ // segurança
+ let lv='ok',t='Sem alarme nestas condições',x='Mesmo assim, olha para o mar uns minutos antes de montar.';
+ if(!salt){x='Cuidado com margens inclinadas e lodo.'}
+ const care=(a,b)=>{lv='care';t=a;x=b},stop=(a,b)=>{lv='stop';t=a;x=b};
+ if(T=='rocha'&&(w>=1.2||(w>=.8&&S.per>=12)))care('Atenção às ondas na rocha','Fica alto e longe da água, leva colete e não vás sozinho.');
+ if(T=='praia'&&w>=2)care('Mar forte para pescar da praia','Fica longe da rebentação e não entres na água para lançar.');
+ if(T=='porto'&&w>=2)care('As ondas podem passar o pontão','Escolhe um cais interior e abrigado.');
+ if(short&&lv=='ok')care('A tua cana fica curta para este mar',`As condições pedem cerca de ${need} g. Procura uma zona mais abrigada ou leva uma cana mais forte.`);
+ if(wi>=40)lv=='ok'?care('Vento forte','Lançar vai ser difícil. Procura uma zona abrigada.'):x+=' Conta também com vento forte.';
+ if(T=='rocha'&&(w>=2||(w>=1.5&&S.per>=12)))stop('Não vás para a rocha','Com estas ondas, uma só pode varrer a pedra. Escolhe uma ria ou um porto abrigado.');
+ if((T=='praia'||T=='porto')&&w>=3)stop('Não vás com este mar','Está demasiado perigoso. Escolhe uma ria ou uma barragem.');
+ if(wi>=60)stop('Não vás com este vento','Está demasiado forte para pescar em segurança.');
+ // lista
+ const L=[],p=(id,a,b)=>L.push([id,a[0].toUpperCase()+a.slice(1),b]);
+ const n=T=='rocha'?dur*2:Math.ceil(dur/2)+3;
+ p('linha',`Linha principal de ${mm(main)}`,'Carreto cheio e uma bobine de reserva');
+ if(lead)p('chicote',`Chicote de ${mm(lead)}`,'Cerca de 10 m, para aguentar o lançamento');
+ p('estralho',`Fluorocarbono de ${mm(est)}`,`Estralhos de ${F.len}, já empatados se possível`);
+ p('chumbo',`${n} chumbadas de ${g} g`,tech=='fundo'?(g+20<=cap?`Mais 2 de ${g+20} g, se o mar subir`:'Já estás no limite da cana'):'Mais algumas um pouco acima e abaixo');
+ if(tech=='boia')p('boia',`3 boias de ${g} g`,N+U>0?'Com luz química para a noite':'Com travões e missangas');
+ if(F.hook)p('anzol',`${Math.max(10,dur*4)} anzóis n.º ${F.hook}`,'Afiados e sem ferrugem');
+ p('isco',bait[0].q,'Isco principal');p('isco2',bait[1].q,'Alternativa: chega metade se levares os dois');
+ if(tech!='amostra'&&tech!='toneira'&&salt)p('elastico','Fio elástico para isco','Para o isco aguentar no anzol');
+ p('dest','Destorcedores e agrafes','Um punhado, com resistência acima da linha');
+ if(tech=='fundo')p('supp',T=='praia'?'Espeto para a cana':'Descanso para a cana',S.rel=='lado'&&wi>=25?'Baixa a cana, por causa do vento':'Cana alta para passar a rebentação');
+ p('cam','Camaroeiro',T=='rocha'||T=='porto'?'Com cabo comprido':'Para não perder o peixe à borda');
+ if(N+U>0)p('luz','Lanterna de cabeça e pilhas','Vais apanhar pouca luz');
+ if(T=='rocha')p('colete','Colete e calçado antiderrapante','Indispensável na rocha');
+ p('kit','Alicate, faca, tesoura e fita métrica','A fita serve para os tamanhos mínimos');
+ p('roupa',wi>=20?'Corta-vento':mo>=5&&mo<=9&&D>0?'Chapéu e protetor solar':'Roupa quente e impermeável','E água para beber');
+ p('lic','Licença e documento de identificação',f=='robalo'?'Para o robalo, regista-te na app RecFishing':'Confirma as regras do local');
+ return{zone,f,F,auto:f!=S.fish,ok,tech,g,need,short,kind,why,main,lead,est,bait,baitWhy,lv,t,x,L,ti,sr:hm(sr),ss:hm(ss),salt,w,night:N>.5}}
+</script>
+<script id="art">
+// desenhos dos iscos e das montagens. ART[nome]=[isco no anzol, isco ao natural]
+const ART=(()=>{
+const st='#4b5b63',pa=(d,f,s,w,x='')=>`<path d="${d}" fill="${f||'none'}" ${s?`stroke="${s}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round"`:''} ${x}/>`,ci=(x,y,r,f,s,w=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${s?`stroke="${s}" stroke-width="${w}"`:''}/>`,el=(x,y,a,b,f,s,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${s?`stroke="${s}" stroke-width="1.5"`:''} transform="rotate(${r} ${x} ${y})"/>`,G=(t,b)=>`<g transform="${t}">${b}</g>`;
+const line=pa('M0,50H54','','#b8763a',2),back=line+ci(60,50,5,'none',st,3)+pa('M65,50H210A26,26 0 0 1 236,76','',st,4),tip=pa('M236,76A26,26 0 0 1 210,102H176l14,-9','',st,4),on=b=>back+b+tip;
+const worm=(d,c,dk,lt,w,legs)=>(legs?`<path d="${d}" fill="none" stroke="${dk}" stroke-width="${w+9}" stroke-dasharray="1.6 4"/>`:'')+pa(d,'',dk,w+2)+pa(d,'',c,w)+`<path d="${d}" fill="none" stroke="${dk}" stroke-width="${w}" stroke-dasharray="1.2 5" opacity=".55"/>`+`<path d="${d}" fill="none" stroke="${lt}" stroke-width="${w/4}" stroke-linecap="round" opacity=".6"/>`;
+const wd='M78,50H205C240,50 246,74 264,80S292,76 306,98',wr='M24,62C60,20 92,92 132,58S200,24 232,60S276,76 296,46',tie=xs=>xs.map(x=>pa(`M${x},30l7,40M${x+7},30l-7,40`,'','#fff',1.6)+pa(`M${x},30l7,40`,'','#8aa0a6',.6)).join('');
+const plume=(x,y,c)=>[-60,-35,-10,15,40,65].map(a=>G(`translate(${x} ${y}) rotate(${a})`,pa('M0,0Q-10,-5 -20,0','',c,2.2))).join('');
+const fish=pa('M26,55C70,18 170,14 244,50L292,26Q280,55 292,86L244,61C170,96 70,94 26,55Z','#d5dee3','#5d727d',2)+pa('M28,53C70,18 170,14 244,50L288,29Q276,46 262,53C190,44 90,42 28,53Z','#3f7288')+[92,116,140,164,188].map(x=>ci(x,55,3,'#2f5566')).join('')+pa('M80,32Q94,55 80,80','','#5d727d',2)+ci(52,48,7,'#fff','#5d727d')+ci(52,48,3.5,'#16242a')+pa('M138,24l20,-14l12,13ZM128,86l8,12l14,-14Z','#8fa7b1','#5d727d',1.5)+pa('M30,60Q40,64 46,62','','#5d727d',2);
+const filet=(x,y,s)=>G(`translate(${x} ${y}) scale(${s})`,pa('M70,50Q84,26 160,30T268,48Q236,74 150,70T70,50Z','#e2e5e4','#5d727d',2)+pa('M70,50Q84,26 160,30T268,48Q170,38 70,50Z','#3f7288')+pa('M92,58Q160,62 236,54','','#c98f86',3));
+const prawn=(p='#f0a58a',q='#b4553a')=>pa('M66,50L40,34Q46,50 40,66Z',p,q,1.5)+[[82,14],[102,17],[124,19.5],[146,21.5],[168,23]].map(([x,h])=>el(x,52-(x-82)*.06,14,h,p,q)).join('')+pa('M172,24C205,18 236,34 262,40L232,48C236,62 214,72 176,72C166,56 166,38 172,24Z',p,q,2)+ci(226,42,4,'#1b1b1b')+[96,116,136,156].map(x=>pa(`M${x},70q-3,10 -10,12`,'',q,2.4)).join('')+[180,192,204].map(x=>pa(`M${x},70q8,12 2,26`,'',q,2)).join('')+pa('M240,46C280,40 296,60 312,92M242,44C284,28 300,34 314,48','',q,1.6);
+const crab=(x,y,s,cl)=>G(`translate(${x} ${y}) scale(${s})`,[-1,1].map(k=>`<g transform="scale(${k} 1)">`+[[6,30,-2],[14,34,16],[20,28,30]].map(([a,b,c])=>pa(`M30,${a-6}L${30+b*.7},${c-18}L${34+b},${c+6}`,'','#54622f',4.5)).join('')+(cl?pa('M26,-16L46,-30','','#54622f',7)+pa('M44,-26C34,-46 50,-62 62,-58L54,-44L70,-50C74,-36 58,-22 44,-26Z','#8b9a4d','#46521f',2):'')+'</g>').join('')+pa('M-38,-10C-34,-28 34,-28 38,-10C36,14 18,26 0,26S-36,14 -38,-10Z','#8b9a4d','#46521f',2.5)+pa('M-18,-6Q0,4 18,-6M-12,10Q0,16 12,10','','#46521f',2)+[-1,1].map(k=>pa(`M${k*12},-23V-30`,'','#46521f',3)+ci(k*12,-32,3.6,'#1b1b1b')).join(''));
+const shell=(x,y,r)=>G(`translate(${x} ${y}) rotate(${r})`,pa('M-52,6C-40,-26 20,-36 48,-8C58,14 20,30 -52,6Z','#2b3654','#141b2e',2)+pa('M-46,4C-24,-14 14,-22 38,-4M-46,5C-20,2 14,-4 34,10','','#6277a5',2));
+const grain=(x,y,r)=>G(`translate(${x} ${y}) rotate(${r})`,pa('M-6,-13Q0,-17 6,-13L13,8Q0,18 -13,8Z','#f6c12f','#a86f06',2)+pa('M-3,-10h6','','#fff3c4',3));
+const ball=(x,y,r)=>ci(x,y,r,'#c4562f','#6f2a10',2)+el(x-r*.35,y-r*.4,r*.28,r*.18,'#eaa27f',0,-30)+[[.3,.1],[-.2,.45],[.45,-.35]].map(([a,b])=>ci(x+r*a,y+r*b,1.6,'#6f2a10')).join('');
+const crown=(x,y,k=1)=>[-1,1].map(r=>[-22,-11,0,11,22].map(a=>pa(`M${x},${y}l${(18+r*5)*k},${a*.5}q${8*k},${a>0?2:-2} ${-1*k},${a>=0?10:-10}`,'',st,2)).join('')).join('')+`<rect x="${x-5}" y="${y-6}" width="9" height="12" rx="2" fill="${st}"/>`;
+const elas=tie([100,132,166,196]);
+return{
+Casulo:[on(worm(wd,'#a5523c','#5e2718','#efb49c',13,1)),worm(wr,'#a5523c','#5e2718','#efb49c',14,1)+plume(26,60,'#c8322b')],
+'Minhoca do mar':[on(worm(wd,'#c77a5a','#70402a','#ffd9bd',10,1)),worm(wr,'#c77a5a','#70402a','#ffd9bd',11,1)+pa('M24,62l-12,-8M24,62l-13,3','','#70402a',2)],
+'Minhoca da terra':[on(worm(wd,'#cf8079','#8a4240','#ffd8d2',10)+worm('M96,48Q104,22 128,40T166,42T196,78','#c06f6b','#8a4240','#ffd8d2',9)),worm(wr,'#cf8079','#8a4240','#ffd8d2',12)+pa('M88,67Q100,74 112,70','','#e9aaa0',14)],
+Sardinha:[on(filet(0,0,1)+elas),fish],
+'Tiras de sardinha':[on(pa('M150,42Q186,34 214,44C262,48 270,84 300,104C262,104 240,76 208,62Q176,66 150,58Z','#e2e5e4','#5d727d',2)+pa('M150,42Q186,34 214,44C262,48 270,84 300,104C254,72 234,58 150,48Z','#3f7288')),fish],
+Mexilhão:[on(pa('M84,50C84,28 128,22 160,28S230,34 226,52S184,78 150,74S86,72 84,50Z','#ef9440','#9a4c10',2)+pa('M96,60C130,70 180,70 212,58','','#5a3a28',4)+pa('M104,42Q140,34 176,40','','#ffd3a0',4)+elas),shell(90,56,-6)+G('translate(222 56) rotate(8)',pa('M-52,6C-40,-26 20,-36 48,-8C58,14 20,30 -52,6Z','#d9dfee','#141b2e',4)+pa('M-36,4C-26,-14 14,-22 34,-4C38,10 10,18 -36,4Z','#ef9440','#9a4c10',1.5))],
+Camarão:[on(prawn()),null],
+'Camarão em pedaços':[on([[176,48],[204,54]].map(([x,y])=>el(x,y,15,17,'#f0a58a','#b4553a',12)+pa(`M${x-5},${y-11}q8,10 2,22`,'','#fff',3)).join('')),G('translate(0 4)',prawn())],
+Caranguejo:[on(crab(166,52,.85)+pa('M150,28l28,46M178,28l-28,46','','#fff',2)),crab(160,64,.95,1)],
+Lingueirão:[on(pa('M80,50C80,34 110,34 160,36S246,32 262,46C276,58 250,66 226,64S96,70 80,50Z','#f1ddb6','#a07c45',2)+pa('M100,54Q160,60 232,52','','#d1ae74',3)+elas),pa('M276,46q26,-6 32,10q-6,16 -32,12Z','#f1ddb6','#a07c45',2)+`<rect x="24" y="36" width="256" height="42" rx="12" fill="#b08a4a" stroke="#5f4518" stroke-width="2"/>`+[60,96,132,168,204,240].map(x=>pa(`M${x},38q14,18 0,38`,'','#7d5d26',1.6)).join('')+pa('M34,46H264','','#e2c68c',3)],
+Lula:[on(pa('M84,42C130,32 180,36 214,42C258,50 262,92 308,96C304,112 250,112 226,74C190,64 130,66 84,60Z','#f7e8e6','#a9707a',2)+[110,140,170,200,240,262].map((x,i)=>ci(x,46+(i%2)*10+(i>3?(i-3)*16:0),2,'#a94c5e')).join('')),pa('M20,55L74,22L70,55L74,88Z','#ecbfc2','#a9707a',2)+pa('M34,55C80,28 160,30 200,40V70C160,80 80,82 34,55Z','#f7dedd','#a9707a',2)+[[80,48],[104,60],[126,44],[150,62],[172,48],[96,42],[134,66]].map(([x,y])=>ci(x,y,2.4,'#a94c5e')).join('')+[-14,-8,-2,4,10].map((k,i)=>pa(`M226,${56+k}Q262,${56+k*2.4} 296,${52+k*2.6+(i%2)*6}`,'','#dba3a8',5)).join('')+pa('M200,42Q224,38 230,55Q224,72 200,68Z','#f0cfcf','#a9707a',2)+ci(214,55,6,'#fff','#a9707a')+ci(214,55,3,'#16242a')],
+'Milho cozido':[on(grain(186,50,90)+grain(214,54,110)+grain(234,76,175)),[[70,60,20],[102,72,-30],[128,48,70],[160,70,10],[190,50,-50],[216,72,35],[246,56,-15]].map(a=>grain(...a)).join('')],
+Boilies:[back+tip+pa('M150,50Q190,30 214,44Q246,56 292,58','','#7a4c20',2)+ball(258,56,15)+pa('M286,53v10','','#7a4c20',4),ball(84,62,24)+ball(136,68,22)+ball(188,60,24)+ball(240,68,21)],
+Toneira:[line+ci(60,50,5,'none',st,3)+crown(250,56,1.4)+pa('M66,48C100,24 170,28 252,52L252,60C180,82 100,76 66,54Z','#f47b2a','#9c3c08',2)+pa('M72,46C104,26 168,30 236,48C180,44 120,42 72,46Z','#c8411a')+[112,136,160,184].map(x=>pa(`M${x},56q8,8 0,16`,'','#ffd2a8',2)).join('')+ci(92,48,6.5,'#fff','#222')+ci(92,48,3,'#111')+pa('M104,76L100,96L124,90L122,76Z','#7c8b92','#46545b',2)+pa('M128,58l26,26M136,56l30,20','','#ffb27a',3),null],
+Palhaço:[line+ci(60,50,5,'none',st,3)+crown(248,50,1.5)+`<rect x="66" y="36" width="178" height="28" rx="14" fill="#f4f0d0" stroke="#7a7a4a" stroke-width="2"/><path d="M110,37h34v26h-34zM178,37h34v26h-34z" fill="#e0457b"/>`+pa('M82,43H230','','#fff',3),null],
+Vinil:[back+pa('M74,50C74,36 96,34 130,36S210,34 236,48C262,60 268,40 292,34C312,34 312,62 292,66C262,72 246,70 226,66C180,72 110,70 88,64Q74,60 74,50Z','#5f8f3e','#2f4d1b',2)+pa('M84,46C130,40 190,42 236,54','','#b7d58a',4)+[110,130,150,170,190,210].map((x,i)=>ci(x,56+(i%2)*4,2,'#2f4d1b')).join('')+ci(92,48,5,'#fff','#222')+ci(92,48,2.4,'#111')+tip,null],
+Spinnerbait:[line+pa('M200,18L58,50L150,82','',st,3)+ci(58,50,4,'#fff',st,2)+ci(178,23,4,'#c92a1c')+pa('M200,18q22,-24 60,-4q-24,24 -60,4Z','#e6c25a','#8a6a12',2)+pa('M206,16q20,-10 42,-2','','#fff6cf',3)+pa('M176,84H262A17,17 0 0 1 262,118H240l10,-8','',st,3.6)+[-3,-2,-1,0,1,2,3].map(k=>pa(`M172,${84+k*2}Q210,${84+k*6} ${240+(k%2)*8},${88+k*7}`,'',k%2?'#4d7d33':'#a9c94d',4)).join('')+pa('M146,82Q150,68 172,74V94Q152,98 146,82Z','#7c8b92','#46545b',2)+ci(160,81,3.4,'#111'),null]}})();
+const artBait=n=>{const[a,b]=ART[n];return b?`<g>${b}</g><g transform="translate(0 112)">${a}</g>`:`<g transform="translate(-10 62) scale(1.06)">${a}</g>`};
+function artRig(P){const w=360,ink='#08323a',ln='#b8763a',tx=(x,y,a,b='',e='start')=>`<text x="${x}" y="${y}" text-anchor="${e}" fill="${ink}" style="font:600 15px Barlow,sans-serif">${a}${b?`<tspan x="${x}" dy="19" style="font-weight:500;font-size:14px">${b}</tspan>`:''}</text>`,
+ p=(d,s,k,x='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${k}" stroke-linecap="round" ${x}/>`,sw=(x,y)=>`<circle cx="${x}" cy="${y-9}" r="4.5" fill="none" stroke="#4b5b63" stroke-width="2.5"/><circle cx="${x}" cy="${y+9}" r="4.5" fill="none" stroke="#4b5b63" stroke-width="2.5"/><rect x="${x-4}" y="${y-5}" width="8" height="10" rx="2" fill="#4b5b63"/>`,
+ lure=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${ART[P.bait[0].n][0]}</g>`,pear=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-5,0H5L15,30Q15,44 0,44T-15,30Z" fill="#5a676d" stroke="#2c373c" stroke-width="2"/>`,
+ est=`Estralho de ${mm(P.est)}`,hk=P.F.hook?'Anzol n.º '+P.F.hook.split(',')[0]:'',T=P.tech;let g='',h=430;
+ if(T=='boia'){h=460;g=p('M80,0V214',ln,2.5)+tx(98,26,`Linha de ${mm(P.main)}`)+p('M73,56h14M75,61h10','#c92a1c',3)+tx(98,64,'Nó de paragem','marca a fundura')+`<path d="M80,96Q100,112 94,140Q90,158 80,166Q70,158 66,140Q60,112 80,96Z" fill="#fff" stroke="${ink}" stroke-width="2"/><path d="M80,96Q100,112 95,132H65Q60,112 80,96Z" fill="#e0402c" stroke="${ink}" stroke-width="2"/>`+tx(112,136,`Boia de ${P.g} g`)+`<rect x="72" y="178" width="16" height="26" rx="7" fill="#5a676d" stroke="#2c373c" stroke-width="2"/>`+tx(98,196,'Chumbo de correr')+sw(80,226)+tx(98,232,'Destorcedor')+p('M80,240C80,300 90,350 128,361',ln,1.8)+tx(112,280,est,'com '+P.F.len)+lure(128,325,.72)+tx(150,440,hk)}
+ else if(T=='amostra'){h=320;const s=P.bait[0].n=='Vinil';g=p('M60,0V72',ln,2.5)+tx(78,26,`Linha de ${mm(P.main)}`)+p('M54,72h12M55,78h10M54,84h12',ink,2.5)+tx(78,82,'Nó de união')+p('M60,86C60,170 60,200 96,216',ln,1.8)+tx(84,136,est,'com '+P.F.len)+(s?lure(96,174,.82)+`<path d="M104,215L132,205V225Z" fill="#5a676d" stroke="#2c373c" stroke-width="2"/>`+tx(60,266,`Chumbo bala de ${P.g} g`,'encostado ao vinil'):lure(96,174,.82))}
+ else{const to=T=='toneira',y=P.lead?196:150,fus=/fusível/.test(P.kind);h=y+276;g=p(`M70,0V${P.lead?64:y-14}`,ln,2.5)+tx(90,26,`Linha de ${mm(P.main)}`)+(P.lead?p('M63,66h14M64,72h12M63,78h14',ink,2.5)+p(`M70,80V${y-14}`,ln,4)+tx(90,104,`Chicote de ${mm(P.lead)}`,'cerca de 10 m'):'')+sw(70,y)+tx(90,y-14,'Destorcedor')+p(`M70,${y+14}V${y+206}`,ln,fus?1.6:P.lead?4:2.5,fus?'stroke-dasharray="6 5"':'')
+ +p(`M75,${y+9}C120,${y+16} 118,${y+80} 146,${y+101}`,ln,1.8)+tx(136,y+36,est,'com '+P.F.len)+lure(146,y+66,.66)+tx(168,y+158,hk)
+ +pear(70,y+206)+(/aranha/.test(P.kind)?p(`M62,${y+246}l-26,-22M78,${y+246}l26,-22M66,${y+249}l-16,-32M74,${y+249}l16,-32`,'#2c373c',2.5):'')+tx(110,y+226,`Chumbada de ${P.g} g`,fus?'presa por linha fusível':/aranha/.test(P.kind)?'aranha, com grampos':'')}
+ return[g,h]}
+const drawKit=P=>{const[g,h]=artRig(P),n={fundo:'Montagem de fundo',boia:'Montagem com boia',toneira:'Montagem para choco',amostra:'Montagem com amostra'}[P.tech],b=(x,t)=>`<figure><svg viewBox="0 0 320 240" role="img" aria-label="Desenho: ${x.n.toLowerCase()}">${artBait(x.n)}</svg><figcaption><b>${x.n}</b>${t}. ${x.t}</figcaption></figure>`;
+ return`<figure class="rig"><svg viewBox="0 0 360 ${h}" role="img" aria-label="${n}, com as medidas de cada parte">${g}</svg><figcaption><b>${n}</b>O desenho não está à escala.</figcaption></figure><div class="baits">${b(P.bait[0],'Isco principal')}${b(P.bait[1],'Alternativa')}</div>`};
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),KEY='saco-pesca-1';
+// sítios por zona, de sul para norte: nome, tipo, latitude, longitude, lado da água (graus), peixes que lá se pescam
+const ZONES=[
+["Setúbal e Tróia",[
+ ["Estuário do Sado, Setúbal", "ria", 38.519, -8.893, 180, "choco dourada robalo corvina linguado"],
+ ["Tróia, lado do Sado", "ria", 38.49, -8.895, 45, "choco dourada robalo linguado corvina"],
+ ["Tróia, praia", "praia", 38.482, -8.91, 270, "robalo dourada linguado corvina"],
+ ["Praia da Comporta", "praia", 38.38, -8.803, 270, "robalo dourada linguado corvina"]]],
+["Sesimbra e Meco",[
+ ["Porto de Sesimbra", "porto", 38.436, -9.113, 180, "sargo choco dourada robalo carapau cavala"],
+ ["Cabo Espichel", "rocha", 38.415, -9.217, 270, "sargo robalo dourada"],
+ ["Praia do Meco", "praia", 38.482, -9.19, 270, "robalo sargo dourada linguado"],
+ ["Lagoa de Albufeira, praia", "praia", 38.508, -9.18, 270, "robalo dourada linguado"]]],
+["Caparica e Trafaria",[
+ ["Fonte da Telha", "praia", 38.57, -9.195, 270, "robalo dourada linguado"],
+ ["Costa da Caparica", "praia", 38.64, -9.24, 270, "robalo sargo dourada linguado corvina"],
+ ["Cova do Vapor", "porto", 38.667, -9.254, 315, "robalo sargo dourada corvina choco"],
+ ["Trafaria", "ria", 38.674, -9.232, 0, "robalo corvina dourada choco linguado"]]],
+["Lisboa a Cascais",[
+ ["Belém, Lisboa", "ria", 38.693, -9.205, 180, "robalo corvina dourada"],
+ ["Paço de Arcos", "porto", 38.692, -9.29, 180, "sargo robalo choco dourada corvina"],
+ ["Praia de Carcavelos", "praia", 38.678, -9.335, 180, "robalo sargo dourada linguado"],
+ ["São Pedro do Estoril", "rocha", 38.693, -9.37, 180, "sargo robalo dourada"],
+ ["Cascais, Boca do Inferno", "rocha", 38.691, -9.43, 180, "sargo robalo"]]],
+["Cascais e Sintra",[
+ ["Cabo Raso, Cascais", "rocha", 38.71, -9.486, 270, "sargo robalo dourada"],
+ ["Praia do Guincho", "praia", 38.732, -9.474, 270, "robalo sargo linguado"],
+ ["Cabo da Roca", "rocha", 38.781, -9.5, 270, "sargo robalo"],
+ ["Praia Grande, Sintra", "praia", 38.814, -9.478, 270, "robalo sargo dourada"],
+ ["Praia das Maçãs", "praia", 38.826, -9.471, 270, "robalo sargo"],
+ ["Azenhas do Mar", "rocha", 38.84, -9.463, 270, "sargo robalo"],
+ ["Praia do Magoito", "praia", 38.864, -9.449, 270, "robalo sargo"]]],
+["Ericeira",[
+ ["Praia de São Julião", "praia", 38.932, -9.421, 270, "robalo sargo"],
+ ["Praia da Foz do Lizandro", "praia", 38.942, -9.416, 270, "robalo sargo dourada linguado"],
+ ["Porto da Ericeira", "porto", 38.964, -9.419, 270, "sargo robalo dourada choco carapau cavala"],
+ ["Ribeira d'Ilhas", "rocha", 38.988, -9.42, 270, "sargo robalo"]]],
+["Santa Cruz e Lourinhã",[
+ ["Praia de Santa Cruz", "praia", 39.135, -9.383, 270, "robalo sargo dourada linguado"],
+ ["Praia de Porto Novo", "praia", 39.187, -9.358, 270, "robalo sargo linguado"],
+ ["Porto das Barcas, Lourinhã", "porto", 39.232, -9.341, 270, "sargo robalo"],
+ ["Praia da Areia Branca", "praia", 39.267, -9.337, 270, "robalo sargo linguado"]]],
+["Peniche",[
+ ["Consolação, Peniche", "rocha", 39.324, -9.361, 270, "sargo robalo dourada carapau"],
+ ["Praia dos Supertubos", "praia", 39.344, -9.364, 225, "robalo sargo dourada linguado"],
+ ["Porto de Peniche", "porto", 39.352, -9.374, 180, "sargo robalo carapau dourada choco cavala"],
+ ["Cabo Carvoeiro, Peniche", "rocha", 39.36, -9.408, 270, "sargo robalo dourada carapau cavala"],
+ ["Papoa, Peniche", "rocha", 39.37, -9.378, 0, "sargo robalo carapau"],
+ ["Praia do Baleal", "praia", 39.373, -9.34, 315, "robalo sargo dourada linguado"]]],
+["Outras zonas",[
+ ["Molhe de Leixões", "porto", 41.18, -8.71, 270, "robalo sargo dourada carapau cavala"],
+ ["Ria de Aveiro", "ria", 40.64, -8.74, 270, "robalo dourada linguado choco corvina"],
+ ["Praia da Vieira", "praia", 39.87, -8.97, 270, "robalo sargo dourada linguado"],
+ ["Barragem de Castelo do Bode", "doce", 39.545, -8.32, 180, "achiga carpa barbo"],
+ ["Barragem do Alqueva", "doce", 38.2, -7.49, 180, "achiga carpa barbo"],
+ ["Sagres", "rocha", 37.005, -8.945, 180, "sargo robalo dourada"],
+ ["Praia de Faro", "praia", 37.005, -7.99, 225, "robalo dourada sargo linguado corvina"],
+ ["Ria Formosa, Olhão", "ria", 37.02, -7.84, 180, "dourada robalo linguado choco corvina"]]]];
+const SP={},GEO={},LOCAL={};for(const[,l]of ZONES)for(const[n,t,la,lo,f,p]of l){SP[n]=t;LOCAL[n]=p.split(' ');GEO[n]=[la,lo,f]}
+// fontes: FAQ Pesca Lúdica 2026 (DGRM), Portarias 329/2026/1 (Sado) e 330/2026/1 (Tejo)
+const RULES=[[['Porto de Sesimbra','Cabo Espichel'],'No Parque da Arrábida, a pesca lúdica é proibida nas zonas de proteção total e parcial. Confirma no ICNF em que zona fica este ponto antes de ires.'],[['Trafaria','Belém, Lisboa','Paço de Arcos','Cova do Vapor'],'No estuário do Tejo é proibido pescar nas docas, a menos de 300 m dos cais acostáveis e a menos de 100 m de pontões de atracação, rampas, fortes e faróis. Só podes usar duas canas.'],[['Estuário do Sado, Setúbal','Tróia, lado do Sado'],'No Sado só podes usar duas canas. Há limites junto a docas e cais: confirma na Portaria 329/2026/1.']];
+const zoneOf=n=>{const z=ZONES.find(z=>z[1].some(x=>x[0]==n))?.[0];return z=='Peniche'?'pe':z=='Cascais e Sintra'?'sc':['Paço de Arcos','Praia de Carcavelos','São Pedro do Estoril','Cascais, Boca do Inferno'].includes(n)?'gl':'pt'};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),tm=new Date();tm.setDate(tm.getDate()+1);
+let S={place:'Costa da Caparica',type:'praia',date:iso(tm),time:'16:00',dur:'4',fish:'auto',rod:'150',face:'270',wave:1.4,per:10,wind:22,rel:'lado',clear:'tapada',src:{k:'ex'},tide:{},cache:{},tick:[],saved:[]},P,busy=false;
+const load=o=>{if(o&&typeof o=='object')for(const k in S)if(o[k]!=null)S[k]=o[k];if(!S.date||S.date<iso(new Date()))S.date=iso(tm);if(!S.place?.trim())Object.assign(S,{place:'Costa da Caparica',type:'praia',face:'270'});else if(GEO[S.place])S.face=String(GEO[S.place][2])};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const at=()=>[S.place,S.type,S.date,S.time,S.dur,S.face].join('|');
+const MAN={wave:'ondas',per:'período',wind:'força do vento'},keys=()=>S.type=='doce'?['wind']:['wave','per','wind'];
+// valores que ainda faltam para este sítio e esta hora
+const open=()=>S.src.at==at()?(S.src.need||[]).filter(k=>keys().includes(k)):keys();
+const waiting=()=>open().filter(k=>S.src.at!=at()||!(S.src.set||[]).includes(k));
+function src(){const k=S.src,q=$('src');
+ if(busy)return q.textContent='A recolher a previsão para este sítio e esta hora…';
+ if(k.at!=at())return q.textContent='A previsão ainda não foi recolhida.';
+ const need=open().map(x=>MAN[x]).join(', ');
+ q.innerHTML=(k.msg?esc(k.msg)+' ':k.test?'<b>Dados de teste do Windguru: não são reais.</b> ':k.via=='windguru'?'Recolhido do Windguru. ':k.via=='file'?'':k.via=='api'?'Recolhido do Open-Meteo. ':k.from?`Recolhido pelo Claude em: ${esc(k.from)}.${/windguru/i.test(k.from)?'':' Não encontrou estes valores no Windguru.'} `:'Recolhido pelo Claude em sites da especialidade. ')+(need?`<b>Sem valor para: ${need}. Acerta aqui à mão.</b> `:'')+(k.dir?esc(k.dir)+' ':'')+(k.note?esc(k.note)+' ':'')+((k.links||[]).filter(l=>/^https?:\/\//.test(l.url)).map((l,i)=>`${i?', ':'Fontes: '}<a href="${esc(l.url)}">${esc(l.title||l.url)}</a>`).join(''))}
+let B;
+function best(){B=bestTime(S,S.tide.k==tk()?S.tide.list:null,new Date());const w=$('b-when'),y=$('b-why'),u=$('b-use'),fresh=S.type=='doce';$('best').querySelector('h2').textContent=fresh?'Melhor hora pela luz':'Melhor hora pela maré';$('tide').style.display=fresh||!B?'none':'';
+ if(!B||B.none){w.textContent=B?'Já passou':busy||S.src.at!=at()?'A recolher…':'Sem marés';y.textContent=B?'Hoje já não há tempo para uma pesca desta duração. Escolhe outro dia.':busy||S.src.at!=at()?'':'Não encontrei as horas da maré para este dia.';u.hidden=true;return}
+ w.textContent=hm(B.a)+' às '+(B.b==24?'24:00':hm(B.b));
+ const near=x=>hm(Math.round(x*12)/12),H=B.h;
+ y.textContent=(fresh?`Apanhas ${B.tw.join(' e ')||'a melhor luz do dia'}, quando o peixe costuma comer mais. Não há maré aqui.`:H?`Maré cheia cerca das ${near(H.h)}${H.h>=24?' do dia seguinte':''}. Apanhas ${H.h-B.a>=1.5?'o fim da enchente, quando o peixe se chega a terra':'a volta da maré cheia'}${B.tw.length?', e também '+B.tw.join(' e '):''}.`:`Apanhas ${B.tw.join(' e ')||'a melhor combinação do dia'}.`)+(B.alt?` Segunda opção: ${hm(B.alt.a)} às ${B.alt.a+ +S.dur==24?'24:00':hm(B.alt.a+ +S.dur)}.`:'')+(P.lv=='stop'?' Só conta se o mar melhorar.':'')+(S.tide.test&&!fresh?' Atenção: são marés de teste, não reais.':'');
+ u.hidden=S.time==hm(B.a);
+ if(fresh)return;const v=$('tide'),W=v.clientWidth,h=150;if(!W)return;const X=t=>t/24*W,Y=t=>112-level(B.T,t)*72;let d='';for(let t=0;t<=24;t+=.25)d+=(t?'L':'M')+X(t).toFixed(1)+','+Y(t).toFixed(1);
+ const f=+S.time.slice(0,2)+S.time.slice(3)/60;
+ v.innerHTML=`<rect x="${X(B.a)}" y="22" width="${X(B.b-B.a)}" height="102" fill="var(--sea)" opacity=".28"/><path d="${d}L${W},124L0,124Z" fill="var(--sea)" opacity=".55"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+`<path d="M${X(f)},22V124" stroke="var(--red)" stroke-width="2.5"/>`+B.T.filter(x=>!x.est&&x.h>=0&&x.h<24).map(x=>{const a=X(x.h),e=a<26?'start':a>W-26?'end':'middle';return`<circle cx="${a}" cy="${Y(x.h)}" r="4" fill="var(--ink)"/><text x="${e=='start'?Math.max(2,a-4):e=='end'?W-2:a}" y="${x.t=='cheia'?Y(x.h)-10:142}" text-anchor="${e}">${near(x.h)}</text>`}).join('')+`<text x="${Math.min(W-2,Math.max(2,X(f)))}" y="14" text-anchor="${X(f)<40?'start':X(f)>W-40?'end':'middle'}">Chegada</text>`}
+function draw(){const v=$('scene'),W=v.clientWidth,H=v.clientHeight;if(!W||!P)return;
+ const T=S.type,sea=H*.36,A=P.salt?Math.min(P.w,4)*H*.032+1:2,bed=H*.88,sh=T=='praia'||T=='ria'||T=='doce',x0=W*(sh?.24:.2),phone=W<560;
+ const y=x=>sea+Math.sin((x-x0)/(W*(.02+S.per*.0022)))*A*Math.min(1,(x-x0)/(W*.12)+.15);
+ let top=[],i;for(i=x0*(sh?.8:1);i<=W+8;i+=6)top.push(i.toFixed(1)+','+y(i).toFixed(1));
+ const water=k=>`M${top.map((p,j)=>{const[a,b]=p.split(',');return a+','+(+b+k*H*.13)}).join('L')}L${W},${H}L0,${H}L0,${sea+k*H*.13+20}Z`;
+ const land=sh?`M0,${sea-H*.07}C${W*.12},${sea-H*.07} ${W*.2},${sea} ${W*.3},${sea+H*.12}S${W*.44},${bed} ${W*.62},${bed}L${W},${bed+4}V${H}H0Z`:T=='rocha'?`M0,${sea-H*.16}L${W*.08},${sea-H*.17}L${W*.16},${sea-H*.12}L${W*.21},${sea+H*.02}L${W*.19},${sea+H*.17}L${W*.26},${sea+H*.3}L${W*.31},${bed-8}L${W*.6},${bed}L${W},${bed-3}V${H}H0Z`:`M0,${sea-H*.13}H${W*.21}V${bed}H${W}V${H}H0Z`;
+ const col=T=='rocha'?'#5b6468':T=='porto'?'#8e9a9c':T=='doce'?'#a98a5b':'#e2bd74',px=W*.11,py=sea-H*(sh?.06:.13),tx=px+W*.13,ty=H*.05;
+ const float=P.tech=='boia',mid=P.tech=='toneira'||P.tech=='amostra',lx=W*(phone?.72:.7),ly=float?H*.62:bed-6,bx=W*(phone?.86:.86),by=float?H*.8:bed-H*.17,fx=W*.58,ink='#fff';
+ const lab=(x,Y,s,c=ink,a='start')=>`<text x="${x}" y="${Y}" fill="${c}" text-anchor="${a}">${s}</text>`;
+ let g=`<defs><linearGradient id="gs" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="light-dark(#fff3d6,#17606a)"/></linearGradient><linearGradient id="gw" x2="0" y2="1"><stop stop-color="#1a97a0"/><stop offset="1" stop-color="#07525c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#gs)"/><circle cx="${W*.84}" cy="${H*.15}" r="${H*.07}" fill="${P.night?'#f4f3e2':'#f7b733'}"/>`;
+ g+=`<path d="${water(0)}" fill="url(#gw)"/><path d="${water(1)}" fill="#07525c" opacity=".28"/><path d="M${top.join('L')}" fill="none" stroke="#e8fbf8" stroke-width="3"/><path d="${land}" fill="${col}"/><path d="${land}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+ g+=`<g stroke-linecap="round"><path d="M${px-10},${py+14}L${tx},${ty}" stroke="#7a1d14" stroke-width="5"/><path d="M${px+W*.06},${py+14-(py+14-ty)*.5}L${tx},${ty}" stroke="#c92a1c" stroke-width="3"/><circle cx="${px+4}" cy="${py-4}" r="7" fill="#2a3a3d"/></g>`;
+ if(float){const fy=y(fx);g+=`<path d="M${tx},${ty}Q${W*.42},${sea*.5} ${fx},${fy-24}V${ly}L${bx-W*.12},${by}" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="${fx}" cy="${fy}" rx="8" ry="13" fill="#fff"/><path d="M${fx-8},${fy}a8,13 0 0 1 16,0z" fill="#d92e1f"/><ellipse cx="${fx}" cy="${ly}" rx="6" ry="10" fill="#28363a"/>`;
+  g+=lab(fx+14,sea-A-12,'Boia','var(--ink)')+lab(fx-14,ly+5,'Chumbo',ink,'end')+hook(bx-W*.12,by)+lab(bx-W*.12+26,by+10,'Isco')+lab(fx+W*.1,ly+(by-ly)*.35,'Estralho')}
+ else{const jx=lx-W*.14,jy=ly-H*.19;g+=`<path d="M${tx},${ty}Q${W*.4},${sea*.7} ${jx},${jy}L${lx},${ly}" fill="none" stroke="#fff" stroke-width="2"/>`;
+  if(mid)g+=`<path d="M${jx},${jy}L${jx+W*.13},${jy-10}" stroke="#ffd9a0" stroke-width="2"/>`+hook(jx+W*.13,jy-10)+lab(jx+W*.13+16,jy-6,P.tech=='toneira'?'Toneira':'Vinil');
+  else g+=`<path d="M${jx},${jy}Q${jx+W*.12},${jy-14} ${bx-W*.03},${by-6}" fill="none" stroke="#ffd9a0" stroke-width="2"/>`+hook(bx-W*.03,by-6)+lab(jx+W*.1,jy-18,'Estralho',ink,'middle')+lab(bx-W*.03+(phone?0:28),by+(phone?34:4),'Isco',ink,phone?'middle':'start');
+  g+=`<circle cx="${jx}" cy="${jy}" r="4" fill="#d92e1f"/><path d="M${lx-9},${ly-5}L${lx+3},${ly-13}L${lx+13},${ly+7}L${lx-1},${ly+9}Z" fill="#28363a"/>`;
+  if(P.kind.startsWith('aranha'))g+=`<path d="M${lx+6},${ly+2}l16,-9M${lx+6},${ly+2}l18,6M${lx+4},${ly+4}l8,16M${lx},${ly+4}l-7,15" stroke="#28363a" stroke-width="2"/>`;
+  g+=lab(lx-22,ly+(T=='rocha'||T=='porto'?-4:-2),'Chumbada',ink,'end')}
+ g+=lab(W*.42,H*.13,P.lead?'Linha e chicote':'Linha','#08323a','middle').replace('fill="#08323a"','fill="var(--ink)"');
+ v.innerHTML=g}
+const hook=(x,y)=>`<path d="M${x},${y}h8a7,7 0 0 1 0,14h-5" fill="none" stroke="#dfe9ea" stroke-width="2.5"/><path d="M${x+2},${y-3}q12,-2 16,9q-3,6 -8,3q0,-7 -9,-7z" fill="#ff8d78"/>`;
+function render(){P=plan({...S,local:LOCAL[S.place],own:SP[S.place]==S.type,zone:zoneOf(S.place)});
+ for(const e of document.querySelectorAll('[data-k]')){const k=e.dataset.k;if(k=='fish')e.innerHTML='<option value="auto">Melhor do dia</option>'+P.ok.map(f=>`<option value="${f}">${FISH[f].n}</option>`).join('');if(document.activeElement!=e||e.tagName=='SELECT')e.value=k=='fish'&&!P.ok.includes(S.fish)?'auto':S[k]}
+ {const z=zoneName(S.place),l=ZONES.find(x=>x[0]==z)?.[1].map(x=>x[0])||[S.place],o=n=>`<option value="${esc(n)}">${esc(n)}</option>`;$('zona').innerHTML=(z?'':o('Os meus sítios'))+ZONES.map(x=>o(x[0])).join('');$('zona').value=z||'Os meus sítios';$('known').innerHTML=l.map(o).join('');$('known').value=S.place}
+ for(const r of document.querySelectorAll('.seg input'))r.checked=S[r.name]==r.value;
+ {const w=waiting(),o=open(),T={wave:dec(S.wave)+' m',per:S.per+' s',wind:S.wind+' km/h'};for(const k in T){const e=$('o-'+k),z=w.includes(k);e.textContent=z?(busy?'A recolher…':S.src.at==at()?'Por acertar':'A recolher…'):T[k];e.className=z?'wait':'';$(k).hidden=busy||S.src.at!=at()||!o.includes(k)}}
+ for(const e of document.querySelectorAll('.salt'))e.hidden=!P.salt;
+ $('auto').textContent=`Sol nasce por volta das ${P.sr} e põe-se por volta das ${P.ss}.`+(P.salt?` Pela lua, a maré é ${P.ti}.`:'');
+ {const w=waiting().length||S.src.test;$('warn').className='band '+(w?'care':P.lv);$('warn').innerHTML=w?`<b>${busy||S.src.at!=at()?'A recolher a previsão':S.src.test?'Dados de teste, não reais':'Faltam valores da previsão'}</b>As sugestões abaixo são provisórias. Não decidas ir só com base nelas.`:`<b>${P.t}</b>${P.x}`}
+ $('ans').innerHTML=`<div><h2>Linha</h2><p class="big">${mm(P.main)}</p><p>${P.lead?`Chicote de ${mm(P.lead)}. `:''}Estralho em fluorocarbono de ${mm(P.est)}, com ${P.F.len}.</p><p>A água ${S.clear} ${S.clear=='limpa'?'pede um estralho fino':S.clear=='turva'?'deixa usar um estralho mais grosso':'aceita um estralho médio'}.</p></div>
+<div><h2>Chumbada</h2><p class="big">${P.g} g</p><p>${P.kind[0].toUpperCase()+P.kind.slice(1)}.</p><p>${P.short?`O ideal seriam ${P.need} g, mas a tua cana só lança ${P.g} g.`:'Contou para o peso: '+P.why.join(', ')+'.'}</p></div>
+<div><h2>Isco para ${P.F.n.toLowerCase()}</h2><p class="big">${P.bait[0].n}</p><p>${P.bait[0].t} ${P.baitWhy}</p><p>Alternativa: ${P.bait[1].n.toLowerCase()}.</p>${P.salt&&P.zone[1][P.f]?`<p>${P.zone[1][P.f]}% dos pescadores inquiridos ${P.zone[0]} apanharam ${P.f=='choco'?'polvo, choco ou lula':P.F.n.toLowerCase()} num ano (DGRM).</p>`:''}</div>`;
+ $('kit').innerHTML=drawKit(P);
+ $('list').innerHTML=P.L.map(([id,a,b])=>`<li><label><input type="checkbox" id="t-${id}" value="${id}" ${S.tick.includes(id)?'checked':''}><span>${a}<small>${b}</small></span></label></li>`).join('');
+ $('saved').innerHTML=S.saved.map((s,i)=>`<span><button data-use="${i}">${esc(s.place)}</button><button data-del="${i}" aria-label="Apagar ${esc(s.place)}">×</button></span>`).join('');
+ {const q=RULES.find(x=>x[0].includes(S.place)),t=[q?.[1],S.type=='porto'?'Nos portos, respeita a sinalização: pode haver cais onde é proibido pescar.':''].filter(Boolean).join(' ');$('rule').textContent=t;$('rule').hidden=!t}
+ zoneBest();src();best();draw();store()}
+async function get(u){const r=await fetch(u,{signal:AbortSignal.timeout(15000)});const j=await r.json();if(!r.ok||j.error)throw{code:r.status==429?'quota':r.status>=500?'down':'empty'};return j}
+// Open-Meteo: só funciona com a página alojada fora do Claude
+const SIDE={frente:'de frente',lado:'de lado',costas:'pelas costas'};
+async function direct(){const place=S.place.trim();let[la,lo]=GEO[place]||[],where='';
+ if(la==null){const g=(await get('https://geocoding-api.open-meteo.com/v1/search?count=10&language=pt&name='+encodeURIComponent(place))).results||[],h=g.find(x=>x.country_code=='PT')||g[0];if(!h)throw{code:'place'};la=h.latitude;lo=h.longitude;where=[h.name,h.admin1].filter(Boolean).join(', ')}
+ const[y,mo,d]=S.date.split('-').map(Number),base=`?latitude=${la}&longitude=${lo}&timezone=auto&start_date=${S.date}&end_date=${iso(new Date(y,mo-1,d+1))}&hourly=`,h0=+S.time.slice(0,2),n=+S.dur,face=+S.face;
+ let bad;const soft=e=>{if(!e?.code)throw e;bad=e;return null};
+ const[a,m]=await Promise.all([get('https://api.open-meteo.com/v1/forecast'+base+'wind_speed_10m,wind_direction_10m').catch(soft),S.type=='doce'?null:get('https://marine-api.open-meteo.com/v1/marine'+base+'wave_height,wave_period,sea_level_height_msl').catch(soft)]);
+ const top=(o,k)=>{const v=[...Array(n+1)].map((_,i)=>[o?.hourly?.[k]?.[h0+i],h0+i]).filter(x=>typeof x[0]=='number');return v.length?v.reduce((p,c)=>c[0]>p[0]?c:p):null};
+ const wi=top(a,'wind_speed_10m'),wa=top(m,'wave_height');if(!wi&&!wa)throw bad||{code:'empty'};
+ const dir=wi?dirText(a.hourly.wind_direction_10m?.[wi[1]]):null;
+ const l=m?.hourly?.sea_level_height_msl||[],list=[];for(let i=1;i<24;i++){const[p,c,q]=[l[i-1],l[i],l[i+1]];if([p,c,q].some(x=>typeof x!='number'))continue;if((c>p&&c>=q)||(c<p&&c<=q))list.push({h:i+(p-q)/(2*(p-2*c+q)||1),t:c>p?'cheia':'vazia'})}
+ return{via:'api',v:{wave:wa?.[0],per:wa?m.hourly.wave_period?.[wa[1]]:null,wind:wi?.[0]},dir,list,note:(bad?.code=='quota'?'O Open-Meteo atingiu o limite diário gratuito nesta rede. ':'')+'São os valores mais altos durante a pesca.'+(where?' Local usado: '+where+'.':''),links:[{url:'https://open-meteo.com/',title:'Open-Meteo'}]}}
+// dados recolhidos para todos os sítios e guardados junto da página (previsao.json)
+let FC;
+async function loadFile(again){if(FC&&!again)return FC;const r=await fetch('previsao.json',{cache:'no-cache'});if(!r.ok)throw 0;const[h,...l]=await r.json();FC={h,m:Object.fromEntries(l.map(x=>[x.n,x]))};
+ const e=new Date(h.inicio+(h.horas-2)*36e5);if(inClaude())$('date').max=iso(e);FC.end=iso(e);return FC}
+// melhor praia da zona: compara cada praia à sua melhor hora de maré nesse dia
+const zoneName=n=>ZONES.find(z=>z[1].some(x=>x[0]==n))?.[0];
+const WAVE={robalo:[.8,2],sargo:[.7,1.8],dourada:[.2,1],linguado:[.2,1.2],corvina:[.4,1.4]};
+let asked;
+function rank(z){if(!FC||S.date>FC.end)return null;const all=ZONES.find(x=>x[0]==z)[1].filter(x=>x[1]=='praia').map(x=>x[0]),has=all.filter(n=>LOCAL[n].includes(S.fish)),[y,mo,d]=S.date.split('-').map(Number),day=+new Date(y,mo-1,d),h=FC.h,out=[];
+ for(const n of has.length?has:all){const x=FC.m[n];if(!x)continue;
+  const B=bestTime({date:S.date,dur:S.dur,type:'praia'},x.m.map(([a,c])=>({h:(h.inicio+a*36e5-day)/36e5,t:c?'cheia':'vazia'})).filter(q=>q.h>=0&&q.h<24),new Date());if(!B||B.none)continue;
+  const i0=Math.floor((day-h.inicio)/36e5+B.a),i1=Math.ceil((day-h.inicio)/36e5+B.b),top=a=>{let b=null;for(let i=Math.max(0,i0);i<=Math.min(h.horas-1,i1);i++)if(typeof a[i]=='number'&&(!b||a[i]>b[0]))b=[a[i],i];return b},o=top(x.o),v=top(x.v);if(!o||!v)continue;
+  const df=Math.abs(((x.d[v[1]]-GEO[n][2])%360+540)%360-180),rel=df<=45?'frente':df>=135?'costas':'lado',
+  p=plan({...S,place:n,type:'praia',wave:o[0],per:x.p[o[1]],wind:v[0],rel,time:hm(B.a),local:LOCAL[n],own:true,zone:zoneOf(n)}),[lo,hi]=has.length&&WAVE[S.fish]||[.6,1.5],off=o[0]<lo?lo-o[0]:Math.max(0,o[0]-hi)*1.5,
+  s=10-off*4-Math.max(0,v[0]-10)*(rel=='costas'?.06:.14)-(p.lv=='care'?4:0);
+  out.push({n,B,o:o[0],v:v[0],rel,s,bad:p.lv=='stop',care:p.lv=='care'?p.t:'',t:p.t,off,lo})}
+ out.none=has.length==0;return out.sort((a,b)=>a.bad-b.bad||b.s-a.s)}
+function zoneBest(){const e=$('zb'),z=zoneName(S.place);if(!FC){e.hidden=true;if(!asked){asked=1;loadFile().then(render,()=>{})}return}
+ e.hidden=!z||z=='Outras zonas';if(e.hidden)return;
+ const f=FISH[S.fish],l=rank(z),head='<h2>Melhor praia da zona</h2>',D=S.date.split('-').reverse().slice(0,2).join('/');
+ if(!l)return e.innerHTML=head+`<p>Só há previsão até ${FC.end.split('-').reverse().join('/')}.</p>`;
+ if(!l.length)return e.innerHTML=head+`<p>${S.date==iso(new Date())?'Hoje já não há tempo para uma pesca desta duração. Escolhe outro dia.':'Não há valores para comparar nesse dia.'}</p>`;
+ const desc=x=>`ondas de ${dec(x.o)} m, vento de ${x.v} km/h ${SIDE[x.rel]}`,time=x=>`${hm(x.B.a)} às ${hm(x.B.b)}`,b=l[0];
+ if(b.bad)return e.innerHTML=head+`<p class="big">Nenhuma a ${D}</p><p>${esc(b.t)}: ${desc(b)} em ${esc(b.n)}, a praia menos má. Escolhe outro dia ou outra zona.</p>`;
+ const near=l.filter(x=>x!=b&&!x.bad&&b.s-x.s<.5&&Math.abs(b.o-x.o)<.25&&Math.abs(b.v-x.v)<5&&b.rel==x.rel),why=(l.length==1?(f&&!l.none?`É a única praia da lista nesta zona com ${f.n.toLowerCase()}. `:'É a única praia da lista nesta zona. '):near.length==l.length-1?'As praias desta zona estão quase iguais nesse dia, podes ir à que te der mais jeito. ':'')+`A ${D}, das ${time(b)}: ${desc(b)}.`+(b.care?` ${b.care}.`:b.off?b.o<b.lo?' O mar está calmo de mais para o ideal.':' O mar está mais forte do que o ideal.':' O mar está bom para '+(f&&!l.none?f.n.toLowerCase():'pescar da praia')+'.')+(f&&l.none?` ${f.n} não é habitual nestas praias.`:'');
+ const same=S.place==b.n&&S.time==hm(b.B.a);
+ e.innerHTML=head+`<p class="big">${esc(b.n)}</p><p>${why}</p>`+(same?'<p class="small" style="margin-top:8px">Já está escolhida.</p>':`<button data-n="${esc(b.n)}" data-t="${hm(b.B.a)}">Usar esta praia e hora</button>`)+(l.length>1?`<ul>${l.slice(1).map(x=>`<li><b>${esc(x.n)}</b>, das ${time(x)}: ${desc(x)}.${x.bad?' '+esc(x.t)+'.':x.care?' '+x.care+'.':''}</li>`).join('')}</ul>`:'')}
+async function stored(again){const{h,m,end}=await loadFile(again),x=m[S.place];if(!x)throw{code:'nofile'};
+ const[y,mo,d]=S.date.split('-').map(Number),[H,M]=S.time.split(':').map(Number),day=+new Date(y,mo-1,d),t0=+new Date(y,mo-1,d,H,M),i0=Math.floor((t0-h.inicio)/36e5),i1=Math.ceil((t0+S.dur*36e5-h.inicio)/36e5);
+ if(S.date>end)throw{code:'range',end};
+ const top=a=>{let b=null;for(let i=Math.max(0,i0);i<=Math.min(h.horas-1,i1);i++)if(typeof a?.[i]=='number'&&(!b||a[i]>b[0]))b=[a[i],i];return b},wi=top(x.v),wa=S.type=='doce'?null:top(x.o);if(!wi&&!wa)throw{code:'empty'};
+ const g=new Date(h.recolhido),old=(Date.now()-g)/36e5,two=n=>String(n).padStart(2,'0');
+ return{via:'file',v:{wave:wa?.[0],per:wa?x.p[wa[1]]:null,wind:wi?.[0]},dir:wi?dirText(x.d[wi[1]]):null,list:(x.m||[]).map(([a,c])=>({h:(h.inicio+a*36e5-day)/36e5,t:c?'cheia':'vazia'})).filter(z=>z.h>=0&&z.h<24),
+ note:`São os valores mais altos durante a pesca. Previsão recolhida a ${two(g.getDate())}/${two(g.getMonth()+1)} às ${two(g.getHours())}:${two(g.getMinutes())}.${old>48?' Já tem mais de dois dias: confirma-a antes de ires.':''}`,links:[{url:'https://open-meteo.com/',title:'Open-Meteo (ondas e marés)'},{url:'https://registry.opendata.aws/noaa-gfs-bdp-pds/',title:'NOAA GFS (vento)'}]}}
+async function search(signal){const ai=await window.claude?.use?.('sample');if(!ai)throw{code:'none'};if(!(await ai.limits()).webSearch)throw{code:'noweb'};
+ const r=await ai(`Procura na web a previsão do tempo e do mar para pesca neste sítio (Portugal): ${JSON.stringify(S.place)} (tipo: ${S.type}). Dia ${S.date}, das ${S.time} durante ${S.dur} horas, hora local. Procura primeiro no Windguru (windguru.cz). Só se não encontrares lá os valores desse dia, usa outros sites da especialidade: IPMA, Windy, Windfinder, Surf-Forecast. Para as marés, usa o Instituto Hidrográfico ou uma tabela de marés.
+Usa só valores publicados para esse dia. Se não encontrares um valor para esse dia, põe null; nunca estimes nem uses outro dia. Dá o valor mais alto durante essas horas. "vento_relativo" é em relação a quem está virado para a água, que aqui fica a ${S.face} graus.
+Responde só com um objeto JSON: {"ondas_m":número|null,"periodo_s":número|null,"vento_kmh":número|null,"vento_de":"norte, noroeste, etc."|null,"vento_relativo":"frente"|"lado"|"costas"|null,"fonte":"nome do site de onde vieram as ondas e o vento"|null,"mares":[{"tipo":"cheia"|"vazia","hora":"HH:MM"}] (todas as desse dia, hora local) ou [],"nota":"uma frase curta em português europeu com avisos em vigor"|null}`,{webSearch:true,signal});
+ let j;try{j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}catch{throw{code:'parse'}}
+ return{via:'claude',v:{wave:j.ondas_m,per:j.periodo_s,wind:j.vento_kmh},dir:j.vento_de?`O vento previsto vem de ${j.vento_de}${SIDE[j.vento_relativo]?', o que neste sítio dá vento '+SIDE[j.vento_relativo]:''}.`:null,list:(Array.isArray(j.mares)?j.mares:[]).map(x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x?.hora||'');return m&&+m[1]<24&&+m[2]<60&&['cheia','vazia'].includes(x.tipo)?{h:+m[1]+m[2]/60,t:x.tipo}:null}).filter(Boolean).sort((a,b)=>a.h-b.h).filter((x,i,a)=>!i||x.t!=a[i-1].t),from:typeof j.fonte=='string'?j.fonte:null,note:j.nota,links:(r.sources||[]).slice(0,4)}}
+// chave pessoal do Windguru: só neste aparelho, nunca na página nem no estado partilhado
+const WK='saco-pesca-windguru',inClaude=()=>!!window.claude?.use;let wkey='';try{wkey=localStorage.getItem(WK)||''}catch{}
+async function wget(path){const r=await fetch('https://api.windguru.cz/v1/'+path,{headers:{Authorization:'Bearer '+wkey},signal:AbortSignal.timeout(15000)});let j;try{j=await r.json()}catch{throw{code:'wg_down'}}if(!r.ok)throw{code:'wg_'+(j.error?.code||'down')};return j}
+async function windguru(){const g=GEO[S.place];if(!g)throw{code:'wg_place'};
+ const[y,mo,d]=S.date.split('-').map(Number),[H,M]=S.time.split(':').map(Number),day=new Date(y,mo-1,d),t0=+new Date(y,mo-1,d,H,M),t1=t0+S.dur*36e5,hours=Math.min(360,Math.max(24,Math.ceil((t1-Date.now())/36e5)+24)),q=`lat=${g[0]}&lon=${g[1]}`,sea=S.type!='doce';
+ if(t1<Date.now())throw{code:'empty'};
+ const[f,t]=await Promise.all([wget(`forecast/point?${q}&hours=${hours}&models=${sea?'ifs,ifsw':'ifs'}`),sea?wget(`tides/point?${q}&from=${iso(new Date(y,mo-1,d-1))}&days=3`).catch(()=>null):null]);
+ const F=n=>f.forecasts?.find(x=>x.model==n),top=(m,k)=>{let b=null;(m?.time||[]).forEach((x,i)=>{const z=+new Date(x),v=m[k]?.[i];if(z>=t0-54e5&&z<=t1+54e5&&typeof v=='number'&&(!b||v>b[0]))b=[v,i]});return b};
+ const wi=top(F('ifs'),'WINDSPD'),wa=top(F('ifsw'),'HTSGW');if(!wi&&!wa)throw{code:'empty'};
+ const u=String(f.units?.wind||'knots'),k=/^kn|^kt/i.test(u)?1.852:/m\/s|ms/i.test(u)?3.6:1,E=(t?.extremes||[]).map(x=>({h:(new Date(x.time)-day)/36e5,z:x.height}));
+ const list=E.map((x,i)=>({h:x.h,t:x.z>(E[i-1]??E[i+1])?.z?'cheia':'vazia'})).filter(x=>x.h>=0&&x.h<24);
+ const src=[...new Set([...(f.meta?.attribution||[]),...(t?.meta?.attribution||[])].map(x=>x.text).filter(Boolean))].join(' ');
+ return{via:'windguru',test:!!(f.meta?.test_data||t?.meta?.test_data),v:{wave:wa?.[0],per:wa?F('ifsw').PERPW?.[wa[1]]:null,wind:wi?wi[0]*k:null},dir:wi?dirText(F('ifs').WINDDIR?.[wi[1]]):null,list,note:'São os valores mais altos durante a pesca. '+src,links:[{url:'https://www.windguru.cz/',title:'Powered by Windguru'}]}}
+const dirText=dg=>{if(typeof dg!='number')return null;const df=Math.abs(((dg-S.face)%360+540)%360-180);return`O vento previsto vem de ${['norte','nordeste','este','sudeste','sul','sudoeste','oeste','noroeste'][Math.round(dg/45)%8]}, o que neste sítio dá vento ${SIDE[df<=45?'frente':df>=135?'costas':'lado']}.`};
+const tk=()=>S.place+'|'+S.date;
+const LIM={wave:[0,5,10],per:[3,20,1],wind:[0,80,1]};
+function apply(f,want){const need=[];for(const k of keys()){const v=f.v[k],[lo,hi,m]=LIM[k];if(typeof v=='number'&&isFinite(v)&&v>=0)S[k]=Math.min(hi,Math.max(lo,Math.round(v*m)/m));else need.push(k)}
+ if(need.length==keys().length)throw{code:'empty'};if(S.type!='doce')S.tide=f.list?.length?{k:tk(),list:f.list,test:!!f.test}:S.tide.k==tk()&&!S.tide.test?S.tide:{};S.src={k:'web',at:want,via:f.via,need,set:[],dir:f.dir,test:f.test,from:f.from,note:f.note,links:f.links}}
+const WGERR={wg_unauthorized:'A chave do Windguru não é válida.',wg_key_expired:'A chave do Windguru expirou.',wg_key_revoked:'A chave do Windguru foi revogada.',wg_no_active_plan:'A tua conta do Windguru não tem um plano ativo com acesso à API.',wg_plan_denied:'O teu plano do Windguru não inclui estes modelos.',wg_location_limit:'Atingiste o limite de sítios do teu plano do Windguru.',wg_key_shared:'O Windguru recusou a chave por ser usada em demasiadas redes hoje.',wg_rate_limited:'Demasiados pedidos ao Windguru.',wg_quota_exceeded:'Atingiste o limite de pedidos do Windguru.',wg_place:'O Windguru só está ligado aos sítios da lista.'};
+let job,timer;
+async function forecast(fresh){clearTimeout(timer);job?.abort();const me=job=new AbortController(),want=at(),ck=(wkey&&!inClaude()?'wg|':'')+want,old=inClaude()?null:S.cache[ck];
+ if(!fresh&&old&&Date.now()-old.t<108e5){busy=false;$('go').disabled=false;apply(old.f,want);return render()}
+ busy=true;$('go').disabled=true;render();let f,err;
+ try{if(inClaude()){try{f=await stored(fresh)}catch(e){if(e?.code=='range'||e?.code=='empty')throw e;if(job!=me)return;f=await search(me.signal)}}else{let w='';if(wkey)try{f=await windguru()}catch(e){if(e?.code=='empty')throw e;w=WGERR[e?.code]||'O Windguru não respondeu.'}
+ if(!f){if(job!=me)return;f=await direct().catch(e=>stored(fresh).catch(()=>{throw e}));if(f.v.wind==null)try{const z=await stored(fresh);f.v.wind=z.v.wind;f.dir=z.dir;f.links.push(z.links[1]);f.note=f.note.replace(/^O Open-Meteo atingiu[^.]*\. /,'')}catch{};if(w)f.note=w+' Usei o Open-Meteo. '+f.note}}}catch(e){err=e}
+ if(job!=me)return;busy=false;$('go').disabled=false;
+ try{if(err)throw err;apply(f,want);if(!S.src.need.length&&f.via!='file'&&(f.via=='windguru'||!wkey||inClaude()))S.cache=Object.fromEntries([[ck,{t:Date.now(),f}],...Object.entries(S.cache).filter(([k])=>k!=ck)].slice(0,12))}
+ catch(e){const m={quota:'O Open-Meteo atingiu o limite diário gratuito nesta rede.',down:'O Open-Meteo está com problemas.',place:'Não encontrei esse local.',none:'A recolha só funciona com a página aberta no Claude.',noweb:'A pesquisa na web não está disponível aqui.',not_granted:'Não deste autorização para a pesquisa.',rate_limited:'Já há muitos pedidos. Tenta daqui a uns minutos.',range:`A previsão vai até ${(FC?.end||'').split('-').reverse().join('/')}. Escolhe um dia até essa data.`,empty:'Não encontrei valores para essa hora.'}[e?.code]||'A recolha falhou. Podes tentar outra vez.';S.src={k:'man',at:want,need:keys(),set:[],msg:m}}
+ render()}
+// recolhe sozinho quando muda o sítio ou a hora
+function auto(){clearTimeout(timer);if(S.src.at==at()&&!busy)return;timer=setTimeout(()=>forecast(),1200)}
+function start(d){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}load(o);load(d?.S);
+ $('zona').onchange=e=>{const z=e.target.value,l=ZONES.find(x=>x[0]==z)?.[1];if(!l)return;const b=z=='Outras zonas'?null:rank(z)?.[0],n=b&&!b.bad?b.n:(l.find(x=>x[1]=='praia')||l[0])[0];Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2])});render();auto()};
+ $('zb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2]),time:b.dataset.t});render();auto()};
+ $('known').onchange=e=>{const n=e.target.value,o=S.saved.find(s=>s.place==n);if(GEO[n])Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2])});else if(o)Object.assign(S,o);render();auto()};
+ for(const s of document.querySelectorAll('.seg'))s.innerHTML=s.dataset.o.split(',').map(p=>{const[v,t]=p.split(':');return`<label><input type="radio" id="${s.dataset.s}-${v}" name="${s.dataset.s}" value="${v}"><span>${t}</span></label>`}).join('');
+ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k||(t.type=='radio'&&t.name);
+  if(t.closest('#list')){S.tick=S.tick.filter(x=>x!=t.value);if(t.checked)S.tick.push(t.value);return store()}
+  if(!k||((k=='date'||k=='time')&&!t.value))return;S[k]=t.type=='range'?+t.value:t.value;
+  if(MAN[k]&&!(S.src.set||[]).includes(k))S.src.set=[...(S.src.set||[]),k];
+  render();auto()});
+ $('b-use').onclick=()=>{S.time=hm(B.a);render();auto()};
+ $('wg').hidden=inClaude();const wt=m=>{$('wg-t').textContent=wkey?'Windguru ligado':'Ligar ao Windguru';$('wg-del').hidden=!wkey;$('wg-msg').textContent=m||''};wt();
+ $('wg-save').onclick=()=>{const k=$('wgkey').value.trim();if(!/^wg_\w+$/.test(k))return wt('A chave deve começar por wg_.');wkey=k;$('wgkey').value='';let ok=true;try{localStorage.setItem(WK,k)}catch{ok=false}wt(ok?'Chave guardada neste aparelho.':'Este navegador não deixa guardar. A chave vale até fechares a página.');forecast(true)};
+ $('wg-del').onclick=()=>{wkey='';try{localStorage.removeItem(WK)}catch{}wt('Chave removida.');forecast(true)};
+ $('go').onclick=()=>forecast(true);
+ $('keep').onclick=()=>{const n=S.place;S.saved=[{place:n,type:S.type,face:S.face,rod:S.rod,fish:S.fish},...S.saved.filter(s=>s.place!=n)].slice(0,12);render()};
+ $('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del)S.saved.splice(+b.dataset.del,1);else Object.assign(S,S.saved[+b.dataset.use]);render();auto()};
+ $('clear').onclick=()=>{S.tick=[];render()};
+ $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(`Pesca: ${S.place}, ${S.date.split('-').reverse().join('/')} às ${S.time}\n`+P.L.map(l=>`- ${l[1]} (${l[2]})`).join('\n'))}catch{ok=false}$('copy').textContent=ok?'Lista copiada':'Não foi possível copiar';setTimeout(()=>$('copy').textContent='Copiar lista',2000)};
+ render();if(inClaude()||S.src.at!=at()||S.src.need?.length)forecast();const ro=new ResizeObserver(()=>{best();draw()});ro.observe($('scene'));window.claude?.hot?.snapshot?.(()=>({S}))}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>

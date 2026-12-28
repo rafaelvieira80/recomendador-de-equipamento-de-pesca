@@ -1,0 +1,5 @@
+previsao.json
+testes/saida/
+__pycache__/
+node_modules/
+.env*

@@ -43,22 +43,24 @@ fieldset{border:0;padding:0;margin:0}.seg{display:flex;margin-top:6px;border:1px
 .list li small{display:block;font-size:14px;font-weight:400}.list li :checked+span{text-decoration:line-through;opacity:.65}
 .foot p+p{margin-top:10px}.foot a{color:inherit}
 .kit h2{margin-bottom:16px}#kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px 32px;align-items:start}.kit figure{margin:0}.kit svg{display:block;width:100%;background:#e4f1ee;border-radius:6px}.kit .rig svg{max-height:520px}.kit figcaption{margin-top:8px;font-size:15px}.kit figcaption b{display:block;font-size:17px}.baits{display:grid;gap:24px}@media(min-width:700px){.baits svg{height:210px}}
-#zb{margin-top:18px;padding:16px;border-radius:6px;background:var(--field)}#zb h2{font:600 17px/1.3 Barlow,sans-serif}#zb .big{font-size:clamp(28px,4vw,40px);margin:4px 0 6px}#zb p{max-width:70ch}#zb button{margin-top:12px}#zb ul{list-style:none;margin:12px 0 0;padding:0;font-size:15px}#zb li{border-top:1px solid var(--line);padding:8px 0}#zb li b{font-weight:600}
+#zb{margin-top:18px;padding:16px;border-radius:6px;background:var(--field)}#zb h2{font:600 17px/1.3 Barlow,sans-serif}#zb .big{font-size:clamp(28px,4vw,40px);margin:4px 0 6px}#zb .when{color:light-dark(#0b7580,#7fd6d8);margin-top:0}#zb p{max-width:70ch}#zb button{margin-top:12px}#zb ul{list-style:none;margin:12px 0 0;padding:0;font-size:15px}#zb li{border-top:1px solid var(--line);padding:8px 0}#zb li b{font-weight:600}
 [hidden]{display:none!important}
 </style></head><body>
 <header class="band top"><h1>Ajudante de Pesca</h1>
 <div class="row">
 <label class="wide">Zona<select id="zona"></select></label>
+<label>Dia<input id="date" data-k="date" type="date"></label>
+<label>Duração<select id="dur" data-k="dur"><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option></select></label>
+</div>
+<section id="zb" aria-live="polite" hidden></section>
+<div class="row">
 <label class="wide">Sítios conhecidos<select id="known"></select></label>
 <label>Tipo de sítio<select id="type" data-k="type"><option value="praia">Praia</option><option value="rocha">Rocha</option><option value="porto">Porto ou pontão</option><option value="ria">Ria ou estuário</option><option value="doce">Rio ou barragem</option></select></label>
-<label>Dia<input id="date" data-k="date" type="date"></label>
 <label>Chegada<input id="time" data-k="time" type="time"></label>
-<label>Duração<select id="dur" data-k="dur"><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option><option value="6">6 horas</option><option value="8">8 horas</option></select></label>
 <label>Peixe<select id="fish" data-k="fish"></select></label>
 <label>A cana lança até<select id="rod" data-k="rod"><option value="40">40 g</option><option value="60">60 g</option><option value="80">80 g</option><option value="100">100 g</option><option value="120">120 g</option><option value="150">150 g</option><option value="170">170 g</option><option value="200">200 g</option><option value="250">250 g</option></select></label>
 </div>
 <div class="acts"><button class="main" id="go">Atualizar previsão</button><button id="keep">Guardar este sítio</button></div>
-<section id="zb" aria-live="polite" hidden></section>
 <div id="saved" aria-label="Sítios guardados"></div>
 <p class="small" id="rule" style="margin-top:6px"></p></header>
 <svg id="scene" role="img" aria-label="Desenho da montagem na água"></svg>
@@ -303,7 +305,7 @@ const SP={},GEO={},LOCAL={};for(const[,l]of ZONES)for(const[n,t,la,lo,f,p]of l){
 const RULES=[[['Porto de Sesimbra','Cabo Espichel'],'No Parque da Arrábida, a pesca lúdica é proibida nas zonas de proteção total e parcial. Confirma no ICNF em que zona fica este ponto antes de ires.'],[['Trafaria','Belém, Lisboa','Paço de Arcos','Cova do Vapor'],'No estuário do Tejo é proibido pescar nas docas, a menos de 300 m dos cais acostáveis e a menos de 100 m de pontões de atracação, rampas, fortes e faróis. Só podes usar duas canas.'],[['Estuário do Sado, Setúbal','Tróia, lado do Sado'],'No Sado só podes usar duas canas. Há limites junto a docas e cais: confirma na Portaria 329/2026/1.']];
 const zoneOf=n=>{const z=ZONES.find(z=>z[1].some(x=>x[0]==n))?.[0];return z=='Peniche'?'pe':z=='Cascais e Sintra'?'sc':['Paço de Arcos','Praia de Carcavelos','São Pedro do Estoril','Cascais, Boca do Inferno'].includes(n)?'gl':'pt'};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),tm=new Date();tm.setDate(tm.getDate()+1);
-let S={place:'Costa da Caparica',type:'praia',date:iso(tm),time:'16:00',dur:'4',fish:'auto',rod:'150',face:'270',wave:1.4,per:10,wind:22,rel:'lado',clear:'tapada',src:{k:'ex'},tide:{},cache:{},tick:[],saved:[]},P,busy=false;
+let S={place:'Costa da Caparica',type:'praia',date:iso(tm),time:'16:00',dur:'4',fish:'auto',rod:'150',face:'270',wave:1.4,per:10,wind:22,rel:'lado',clear:'tapada',follow:false,src:{k:'ex'},tide:{},cache:{},tick:[],saved:[]},P,busy=false;
 const load=o=>{if(o&&typeof o=='object')for(const k in S)if(o[k]!=null)S[k]=o[k];if(!S.date||S.date<iso(new Date()))S.date=iso(tm);if(!S.place?.trim())Object.assign(S,{place:'Costa da Caparica',type:'praia',face:'270'});else if(GEO[S.place])S.face=String(GEO[S.place][2])};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const at=()=>[S.place,S.type,S.date,S.time,S.dur,S.face].join('|');
@@ -395,16 +397,18 @@ function rank(z){if(!FC||S.date>FC.end)return null;const all=ZONES.find(x=>x[0]=
   s=10-off*4-Math.max(0,v[0]-10)*(rel=='costas'?.06:.14)-(p.lv=='care'?4:0);
   out.push({n,B,o:o[0],v:v[0],rel,s,bad:p.lv=='stop',care:p.lv=='care'?p.t:'',t:p.t,off,lo})}
  out.none=has.length==0;return out.sort((a,b)=>a.bad-b.bad||b.s-a.s)}
-function zoneBest(){const e=$('zb'),z=zoneName(S.place);if(!FC){e.hidden=true;if(!asked){asked=1;loadFile().then(render,()=>{})}return}
- e.hidden=!z||z=='Outras zonas';if(e.hidden)return;
- const f=FISH[S.fish],l=rank(z),head='<h2>Melhor praia da zona</h2>',D=S.date.split('-').reverse().slice(0,2).join('/');
+// escolhe a melhor praia da zona e a sua melhor hora
+function pick(z){const l=ZONES.find(x=>x[0]==z)?.[1];if(!l)return;const b=rank(z)?.[0],n=b?b.n:l.some(x=>x[0]==S.place)?S.place:(l.find(x=>x[1]=='praia')||l[0])[0];Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2]),follow:true});if(b&&!b.bad)S.time=hm(b.B.a)}
+function zoneBest(){const e=$('zb'),z=zoneName(S.place);if(!FC){e.hidden=true;if(!asked){asked=1;loadFile().then(()=>{if(S.follow)pick(zoneName(S.place));render();auto()},()=>{})}return}
+ e.hidden=!z;if(e.hidden)return;
+ const f=FISH[S.fish],l=rank(z),head='<h2>Melhor praia da zona</h2>',D=new Date(S.date+'T12:00').toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
  if(!l)return e.innerHTML=head+`<p>Só há previsão até ${FC.end.split('-').reverse().join('/')}.</p>`;
  if(!l.length)return e.innerHTML=head+`<p>${S.date==iso(new Date())?'Hoje já não há tempo para uma pesca desta duração. Escolhe outro dia.':'Não há valores para comparar nesse dia.'}</p>`;
  const desc=x=>`ondas de ${dec(x.o)} m, vento de ${x.v} km/h ${SIDE[x.rel]}`,time=x=>`${hm(x.B.a)} às ${hm(x.B.b)}`,b=l[0];
- if(b.bad)return e.innerHTML=head+`<p class="big">Nenhuma a ${D}</p><p>${esc(b.t)}: ${desc(b)} em ${esc(b.n)}, a praia menos má. Escolhe outro dia ou outra zona.</p>`;
- const near=l.filter(x=>x!=b&&!x.bad&&b.s-x.s<.5&&Math.abs(b.o-x.o)<.25&&Math.abs(b.v-x.v)<5&&b.rel==x.rel),why=(l.length==1?(f&&!l.none?`É a única praia da lista nesta zona com ${f.n.toLowerCase()}. `:'É a única praia da lista nesta zona. '):near.length==l.length-1?'As praias desta zona estão quase iguais nesse dia, podes ir à que te der mais jeito. ':'')+`A ${D}, das ${time(b)}: ${desc(b)}.`+(b.care?` ${b.care}.`:b.off?b.o<b.lo?' O mar está calmo de mais para o ideal.':' O mar está mais forte do que o ideal.':' O mar está bom para '+(f&&!l.none?f.n.toLowerCase():'pescar da praia')+'.')+(f&&l.none?` ${f.n} não é habitual nestas praias.`:'');
+ if(b.bad)return e.innerHTML=head+`<p class="big">Nenhuma é segura</p><p>${D[0].toUpperCase()+D.slice(1)}. ${esc(b.t)}: ${desc(b)} em ${esc(b.n)}, a praia menos má. Escolhe outro dia ou outra zona.</p>`;
+ const near=l.filter(x=>x!=b&&!x.bad&&b.s-x.s<.5&&Math.abs(b.o-x.o)<.25&&Math.abs(b.v-x.v)<5&&b.rel==x.rel),why=(l.length==1?(f&&!l.none?`É a única praia da lista nesta zona com ${f.n.toLowerCase()}. `:'É a única praia da lista nesta zona. '):near.length==l.length-1?'As praias desta zona estão quase iguais nesse dia, podes ir à que te der mais jeito. ':'')+`${desc(b)[0].toUpperCase()+desc(b).slice(1)}.`+(b.care?` ${b.care}.`:b.off?b.o<b.lo?' O mar está calmo de mais para o ideal.':' O mar está mais forte do que o ideal.':' O mar está bom para '+(f&&!l.none?f.n.toLowerCase():'pescar da praia')+'.')+(f&&l.none?` ${f.n} não é habitual nestas praias.`:'')+(z=='Outras zonas'?' Atenção: esta lista junta praias muito longe umas das outras.':'');
  const same=S.place==b.n&&S.time==hm(b.B.a);
- e.innerHTML=head+`<p class="big">${esc(b.n)}</p><p>${why}</p>`+(same?'<p class="small" style="margin-top:8px">Já está escolhida.</p>':`<button data-n="${esc(b.n)}" data-t="${hm(b.B.a)}">Usar esta praia e hora</button>`)+(l.length>1?`<ul>${l.slice(1).map(x=>`<li><b>${esc(x.n)}</b>, das ${time(x)}: ${desc(x)}.${x.bad?' '+esc(x.t)+'.':x.care?' '+x.care+'.':''}</li>`).join('')}</ul>`:'')}
+ e.innerHTML=head+`<p class="big">${esc(b.n)}</p><p class="big when">${time(b)}</p><p>${D[0].toUpperCase()+D.slice(1)}. ${why}</p>`+(same?'<p class="small" style="margin-top:8px">Já escolhi esta praia e esta hora por ti. Podes mudar em baixo.</p>':`<button data-n="${esc(b.n)}" data-t="${hm(b.B.a)}">Usar esta praia e hora</button>`)+(l.length>1?`<ul>${l.slice(1).map(x=>`<li><b>${esc(x.n)}</b>, das ${time(x)}: ${desc(x)}.${x.bad?' '+esc(x.t)+'.':x.care?' '+x.care+'.':''}</li>`).join('')}</ul>`:'')}
 async function stored(again){const{h,m,end}=await loadFile(again),x=m[S.place];if(!x)throw{code:'nofile'};
  const[y,mo,d]=S.date.split('-').map(Number),[H,M]=S.time.split(':').map(Number),day=+new Date(y,mo-1,d),t0=+new Date(y,mo-1,d,H,M),i0=Math.floor((t0-h.inicio)/36e5),i1=Math.ceil((t0+S.dur*36e5-h.inicio)/36e5);
  if(S.date>end)throw{code:'range',end};
@@ -450,22 +454,23 @@ async function forecast(fresh){clearTimeout(timer);job?.abort();const me=job=new
 // recolhe sozinho quando muda o sítio ou a hora
 function auto(){clearTimeout(timer);if(S.src.at==at()&&!busy)return;timer=setTimeout(()=>forecast(),1200)}
 function start(d){let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}load(o);load(d?.S);
- $('zona').onchange=e=>{const z=e.target.value,l=ZONES.find(x=>x[0]==z)?.[1];if(!l)return;const b=z=='Outras zonas'?null:rank(z)?.[0],n=b&&!b.bad?b.n:(l.find(x=>x[1]=='praia')||l[0])[0];Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2])});render();auto()};
- $('zb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2]),time:b.dataset.t});render();auto()};
- $('known').onchange=e=>{const n=e.target.value,o=S.saved.find(s=>s.place==n);if(GEO[n])Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2])});else if(o)Object.assign(S,o);render();auto()};
+ $('zona').onchange=e=>{pick(e.target.value);render();auto()};
+ $('zb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2]),time:b.dataset.t,follow:true});render();auto()};
+ $('known').onchange=e=>{S.follow=false;const n=e.target.value,o=S.saved.find(s=>s.place==n);if(GEO[n])Object.assign(S,{place:n,type:SP[n],face:String(GEO[n][2])});else if(o)Object.assign(S,o);render();auto()};
  for(const s of document.querySelectorAll('.seg'))s.innerHTML=s.dataset.o.split(',').map(p=>{const[v,t]=p.split(':');return`<label><input type="radio" id="${s.dataset.s}-${v}" name="${s.dataset.s}" value="${v}"><span>${t}</span></label>`}).join('');
  document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k||(t.type=='radio'&&t.name);
   if(t.closest('#list')){S.tick=S.tick.filter(x=>x!=t.value);if(t.checked)S.tick.push(t.value);return store()}
   if(!k||((k=='date'||k=='time')&&!t.value))return;S[k]=t.type=='range'?+t.value:t.value;
+  if(k=='type'||k=='time')S.follow=false;else if(S.follow&&['date','dur','fish','rod'].includes(k))pick(zoneName(S.place));
   if(MAN[k]&&!(S.src.set||[]).includes(k))S.src.set=[...(S.src.set||[]),k];
   render();auto()});
- $('b-use').onclick=()=>{S.time=hm(B.a);render();auto()};
+ $('b-use').onclick=()=>{S.follow=false;S.time=hm(B.a);render();auto()};
  $('wg').hidden=inClaude();const wt=m=>{$('wg-t').textContent=wkey?'Windguru ligado':'Ligar ao Windguru';$('wg-del').hidden=!wkey;$('wg-msg').textContent=m||''};wt();
  $('wg-save').onclick=()=>{const k=$('wgkey').value.trim();if(!/^wg_\w+$/.test(k))return wt('A chave deve começar por wg_.');wkey=k;$('wgkey').value='';let ok=true;try{localStorage.setItem(WK,k)}catch{ok=false}wt(ok?'Chave guardada neste aparelho.':'Este navegador não deixa guardar. A chave vale até fechares a página.');forecast(true)};
  $('wg-del').onclick=()=>{wkey='';try{localStorage.removeItem(WK)}catch{}wt('Chave removida.');forecast(true)};
  $('go').onclick=()=>forecast(true);
  $('keep').onclick=()=>{const n=S.place;S.saved=[{place:n,type:S.type,face:S.face,rod:S.rod,fish:S.fish},...S.saved.filter(s=>s.place!=n)].slice(0,12);render()};
- $('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del)S.saved.splice(+b.dataset.del,1);else Object.assign(S,S.saved[+b.dataset.use]);render();auto()};
+ $('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del)S.saved.splice(+b.dataset.del,1);else Object.assign(S,S.saved[+b.dataset.use],{follow:false});render();auto()};
  $('clear').onclick=()=>{S.tick=[];render()};
  $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(`Pesca: ${S.place}, ${S.date.split('-').reverse().join('/')} às ${S.time}\n`+P.L.map(l=>`- ${l[1]} (${l[2]})`).join('\n'))}catch{ok=false}$('copy').textContent=ok?'Lista copiada':'Não foi possível copiar';setTimeout(()=>$('copy').textContent='Copiar lista',2000)};
  render();if(inClaude()||S.src.at!=at()||S.src.need?.length)forecast();const ro=new ResizeObserver(()=>{best();draw()});ro.observe($('scene'));window.claude?.hot?.snapshot?.(()=>({S}))}

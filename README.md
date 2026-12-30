@@ -23,4 +23,4 @@ node testes/desenhos.js
 
 A lista de sítios existe em `index.html` (`ZONES`) e em `recolha.py` (`SITES`): se mudares uma, muda a outra.
 
-A app no Claude tem uma cópia de `recolha.py` com o nome `recolha.txt`, que serve para renovar a previsão. A renovação só é feita a pedido: a tarefa diária está desligada. Alterações aqui não chegam lá sozinhas.
+A app no Claude tem uma cópia de `recolha.py` com o nome `recolha.txt`, que serve para renovar a previsão. Uma tarefa diária faz isso todas as manhãs. Alterações aqui não chegam lá sozinhas.

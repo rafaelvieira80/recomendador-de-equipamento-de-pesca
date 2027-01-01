@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Recolhe ondas, vento e mares para os sitios da app "Ajudante de Pesca" e escreve previsao.json.
-Uso: pip install eccodes numpy ; python3 recolha.py [previsao.json]
+Uso: pip install eccodes numpy ; python3 recolha.py previsao.json [--windguru]
+--windguru: nos sitios de WG, usa a API do Windguru (plano Personal: 10 sitios por dia). A chave e junta pela rede
+do ambiente, nunca fica aqui. As regras do Windguru proibem redistribuir: so se a pagina da app for privada.
 Vento: NOAA GFS 0.25 graus (dados abertos na AWS). Ondas e mares: Open-Meteo Marine.
 Termina com erro, sem escrever nada, se os dados vierem incompletos."""
 import sys,json,math,time,urllib.request,urllib.error,datetime as D
@@ -53,7 +55,8 @@ SITES=[
 ["Sagres", "rocha", 37.005, -8.945],
 ["Praia de Faro", "praia", 37.005, -7.99],
 ["Ria Formosa, Olhão", "ria", 37.02, -7.84]]
-OUT=sys.argv[1] if len(sys.argv)>1 else 'previsao.json'
+WG=['Porto de Sesimbra','Cabo Espichel','Praia do Meco','Lagoa de Albufeira, praia','Fonte da Telha','Costa da Caparica','Cova do Vapor','Trafaria']
+USEWG='--windguru' in sys.argv;_a=[a for a in sys.argv[1:] if not a.startswith('--')];OUT=_a[0] if _a else 'previsao.json'
 DAYS=10;UTC=D.timezone.utc
 def get(u,rng=None,n=4):
     for i in range(n):
@@ -102,6 +105,35 @@ def tides(l):
         if None in(p,c,n):continue
         if(c>p and c>=n)or(c<p and c<=n):r.append([round(i+(p-n)/(2*(p-2*c+n)),2),1 if c>p else 0])
     return r
+# --- Windguru: vento do WG Mix, ondas do GFS-Wave 16 km (o unico que cobre os 8 sitios) e mares (7 dias; os restantes ficam do Open-Meteo)
+def wg(path):
+    for i in range(3):
+        try:
+            with urllib.request.urlopen('https://api.windguru.cz/v1/'+path,timeout=40) as r:j=json.loads(r.read())
+            if j.get('meta',{}).get('test_data'):raise ValueError('chave de teste')
+            return j
+        except urllib.error.HTTPError as e:
+            if e.code not in(429,503) or i==2:raise
+            time.sleep(min(60,int(e.headers.get('Retry-After') or 20)))
+def hrs(t):return (D.datetime.fromisoformat(t.replace('Z','+00:00'))-t0).total_seconds()/3600
+def ser(f,k):
+    q=[(hrs(t),v) for t,v in zip(f['time'],f[k]) if v is not None]
+    return [a for a,_ in q],np.array([b for _,b in q],float)
+def at(x,y):return np.interp(H,x,y,left=np.nan,right=np.nan)
+def windguru(row,la,lo):
+    q=f'lat={la:.2f}&lon={lo:.2f}';j=wg(f'forecast/point/mix?{q}&hours=264&vars=WINDSPD,WINDDIR');f=j['forecasts'][0];assert j['units']['wind']=='kt'
+    x,sp=ser(f,'WINDSPD');xd,dr=ser(f,'WINDDIR');sp=at(x,sp*1.852);a=np.radians(dr);d=(np.degrees(np.arctan2(at(xd,np.sin(a)),at(xd,np.cos(a))))+360)%360
+    w=wg(f'forecast/point?{q}&hours=264&models=gfswh&vars=HTSGW,PERPW')['forecasts'][0];o=at(*ser(w,'HTSGW'));pe=at(*ser(w,'PERPW'))
+    c=lambda l,n=0:[None if math.isnan(z) else (round(float(z),n) if n else round(float(z))) for z in l]
+    new=dict(v=c(sp),d=c(d),o=c(o,1),p=c(pe))
+    for k in new:assert sum(z is not None for z in new[k])>=N-30,k+' incompleto'
+    assert max(z for z in new['o'] if z is not None)<20 and max(z for z in new['v'] if z is not None)<200
+    try:
+        e=[(hrs(z['time']),z['type']) for z in wg(f'tides/point?{q}&from={t0:%Y-%m-%d}&days=7')['extremes']];assert len(e)>=24
+        m=[[round(h,2),1 if t=='high' else 0] for h,t in e]
+        new['m']=m+[z for z in row['m'] if z[0]>m[-1][0]+3]
+    except Exception as x:print('mares do Windguru falharam em',row['n'],type(x).__name__,x)
+    row.update(new);row['w']=1
 rows=[]
 for k,(name,typ,_,_) in enumerate(SITES):
     u=np.interp(H,X,U[:,k],left=np.nan,right=np.nan);v=np.interp(H,X,V[:,k],left=np.nan,right=np.nan)
@@ -114,6 +146,11 @@ for k,(name,typ,_,_) in enumerate(SITES):
         assert max(a for a in row['o'] if a is not None)<20
     assert sum(a is not None for a in row['v'])>=N-30 and max(a for a in row['v'] if a is not None)<200,name+': vento incompleto'
     rows.append(row)
+if USEWG:
+    for row,(name,typ,la,lo) in zip(rows,SITES):
+        if name in WG:
+            try:windguru(row,la,lo)
+            except Exception as x:print('Windguru falhou em',name,type(x).__name__,x)
 head={'inicio':int(t0.timestamp()*1000),'recolhido':int(now.timestamp()*1000),'horas':N,'gfs':f'{run:%Y-%m-%dT%HZ}'}
 open(OUT,'w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in [head]+rows)+'\n]\n')
-print('ok',OUT,head,len(rows),'sitios')
+print('ok',OUT,head,len(rows),'sitios, do Windguru:',sum('w' in x for x in rows))

@@ -25,3 +25,13 @@ node testes/desenhos.js
 A lista de sítios existe em `index.html` (`ZONES`) e em `recolha.py` (`SITES`): se mudares uma, muda a outra.
 
 A app no Claude tem uma cópia de `recolha.py` com o nome `recolha.txt`, que serve para renovar a previsão. Uma tarefa diária faz isso todas as manhãs. Alterações aqui não chegam lá sozinhas.
+
+## GitHub Pages
+
+`.github/workflows/pages.yml` põe a app no ar e renova a previsão duas vezes por dia, só com fontes abertas. Enquanto o Pages não estiver ligado, não faz nada.
+
+Para ligar: Settings > Pages > Source: GitHub Actions. Depois, Actions > GitHub Pages > Run workflow. Num repositório privado, o Pages exige um plano pago do GitHub. A página é sempre pública.
+
+Os dados do Windguru nunca são publicados: cada pessoa liga a sua própria chave em "Ligar ao Windguru", e a chave fica só nesse aparelho.
+
+`testes/windguru.js` usa a API verdadeira do Windguru e gasta 2 sítios do limite diário.

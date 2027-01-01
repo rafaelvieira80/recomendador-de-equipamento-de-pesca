@@ -428,13 +428,13 @@ async function wget(path){const r=await fetch('https://api.windguru.cz/v1/'+path
 async function windguru(){const g=GEO[S.place];if(!g)throw{code:'wg_place'};
  const[y,mo,d]=S.date.split('-').map(Number),[H,M]=S.time.split(':').map(Number),day=new Date(y,mo-1,d),t0=+new Date(y,mo-1,d,H,M),t1=t0+S.dur*36e5,hours=Math.min(360,Math.max(24,Math.ceil((t1-Date.now())/36e5)+24)),q=`lat=${g[0]}&lon=${g[1]}`,sea=S.type!='doce';
  if(t1<Date.now())throw{code:'empty'};
- const[f,t]=await Promise.all([wget(`forecast/point?${q}&hours=${hours}&models=${sea?'ifs,ifsw':'ifs'}`),sea?wget(`tides/point?${q}&from=${iso(new Date(y,mo-1,d-1))}&days=3`).catch(()=>null):null]);
- const F=n=>f.forecasts?.find(x=>x.model==n),top=(m,k)=>{let b=null;(m?.time||[]).forEach((x,i)=>{const z=+new Date(x),v=m[k]?.[i];if(z>=t0-54e5&&z<=t1+54e5&&typeof v=='number'&&(!b||v>b[0]))b=[v,i]});return b};
- const wi=top(F('ifs'),'WINDSPD'),wa=top(F('ifsw'),'HTSGW');if(!wi&&!wa)throw{code:'empty'};
- const u=String(f.units?.wind||'knots'),k=/^kn|^kt/i.test(u)?1.852:/m\/s|ms/i.test(u)?3.6:1,E=(t?.extremes||[]).map(x=>({h:(new Date(x.time)-day)/36e5,z:x.height}));
- const list=E.map((x,i)=>({h:x.h,t:x.z>(E[i-1]??E[i+1])?.z?'cheia':'vazia'})).filter(x=>x.h>=0&&x.h<24);
- const src=[...new Set([...(f.meta?.attribution||[]),...(t?.meta?.attribution||[])].map(x=>x.text).filter(Boolean))].join(' ');
- return{via:'windguru',test:!!(f.meta?.test_data||t?.meta?.test_data),v:{wave:wa?.[0],per:wa?F('ifsw').PERPW?.[wa[1]]:null,wind:wi?wi[0]*k:null},dir:wi?dirText(F('ifs').WINDDIR?.[wi[1]]):null,list,note:'São os valores mais altos durante a pesca. '+src,links:[{url:'https://www.windguru.cz/',title:'Powered by Windguru'}]}}
+ const[f,o,t]=await Promise.all([wget(`forecast/point/mix?${q}&hours=${hours}&vars=WINDSPD,WINDDIR`),sea?wget(`forecast/point?${q}&hours=${hours}&models=gfswh,ifsw&vars=HTSGW,PERPW`).catch(()=>null):null,sea?wget(`tides/point?${q}&from=${iso(new Date(y,mo-1,d-1))}&days=3`).catch(()=>null):null]);
+ const W=f.forecasts?.[0],O=['gfswh','ifsw'].map(n=>o?.forecasts?.find(x=>x.model==n)).find(x=>x?.time?.length&&x.HTSGW),top=(m,k)=>{let b=null;(m?.time||[]).forEach((x,i)=>{const z=+new Date(x),v=m[k]?.[i];if(z>=t0-54e5&&z<=t1+54e5&&typeof v=='number'&&(!b||v>b[0]))b=[v,i]});return b};
+ const wi=top(W,'WINDSPD'),wa=top(O,'HTSGW');if(!wi&&!wa)throw{code:'empty'};
+ const u=String(f.units?.wind||'knots'),k=/^kn|^kt/i.test(u)?1.852:/m\/s|ms/i.test(u)?3.6:1,E=(t?.extremes||[]).map(x=>({h:(new Date(x.time)-day)/36e5,y:x.type}));
+ const list=E.map(x=>({h:x.h,t:x.y=='high'?'cheia':'vazia'})).filter(x=>x.h>=0&&x.h<24);
+ const src=[...new Set([...(f.meta?.attribution||[]),...(o?.meta?.attribution||[]),...(t?.meta?.attribution||[])].map(x=>x.text).filter(Boolean))].join(' ');
+ return{via:'windguru',test:!!(f.meta?.test_data||t?.meta?.test_data),v:{wave:wa?.[0],per:wa?O.PERPW?.[wa[1]]:null,wind:wi?wi[0]*k:null},dir:wi?dirText(W.WINDDIR?.[wi[1]]):null,list,note:'São os valores mais altos durante a pesca. '+src,links:[{url:'https://www.windguru.cz/',title:'Powered by Windguru'}]}}
 const dirText=dg=>{if(typeof dg!='number')return null;const df=Math.abs(((dg-S.face)%360+540)%360-180);return`O vento previsto vem de ${['norte','nordeste','este','sudeste','sul','sudoeste','oeste','noroeste'][Math.round(dg/45)%8]}, o que neste sítio dá vento ${SIDE[df<=45?'frente':df>=135?'costas':'lado']}.`};
 const tk=()=>S.place+'|'+S.date;
 const LIM={wave:[0,5,10],per:[3,20,1],wind:[0,80,1]};
@@ -446,7 +446,7 @@ async function forecast(fresh){clearTimeout(timer);job?.abort();const me=job=new
  if(!fresh&&old&&Date.now()-old.t<108e5){busy=false;$('go').disabled=false;apply(old.f,want);return render()}
  busy=true;$('go').disabled=true;render();let f,err;
  try{if(inClaude()){try{f=await stored(fresh)}catch(e){if(e?.code=='range'||e?.code=='empty')throw e;if(job!=me)return;f=await search(me.signal)}}else{let w='';if(wkey)try{f=await windguru()}catch(e){if(e?.code=='empty')throw e;w=WGERR[e?.code]||'O Windguru não respondeu.'}
- if(!f){if(job!=me)return;f=await direct().catch(e=>stored(fresh).catch(()=>{throw e}));if(f.v.wind==null)try{const z=await stored(fresh);f.v.wind=z.v.wind;f.dir=z.dir;f.links.push(z.links.at(-1));f.note=f.note.replace(/^O Open-Meteo atingiu[^.]*\. /,'')}catch{};if(w)f.note=w+' Usei o Open-Meteo. '+f.note}}}catch(e){err=e}
+ if(!f){if(job!=me)return;const ok=z=>z&&z.v.wind!=null&&(S.type=='doce'||z.v.wave!=null)?z:null;f=(fresh?null:ok(await stored().catch(()=>null)))||await direct().catch(e=>stored(fresh).catch(()=>{throw e}));if(f.v.wind==null)try{const z=await stored(fresh);f.v.wind=z.v.wind;f.dir=z.dir;f.links.push(z.links.at(-1));f.note=f.note.replace(/^O Open-Meteo atingiu[^.]*\. /,'')}catch{};if(w)f.note=w+' Usei as outras fontes. '+f.note}}}catch(e){err=e}
  if(job!=me)return;busy=false;$('go').disabled=false;
  try{if(err)throw err;apply(f,want);if(!S.src.need.length&&f.via!='file'&&(f.via=='windguru'||!wkey||inClaude()))S.cache=Object.fromEntries([[ck,{t:Date.now(),f}],...Object.entries(S.cache).filter(([k])=>k!=ck)].slice(0,12))}
  catch(e){const m={quota:'O Open-Meteo atingiu o limite diário gratuito nesta rede.',down:'O Open-Meteo está com problemas.',place:'Não encontrei esse local.',none:'A recolha só funciona com a página aberta no Claude.',noweb:'A pesquisa na web não está disponível aqui.',not_granted:'Não deste autorização para a pesquisa.',rate_limited:'Já há muitos pedidos. Tenta daqui a uns minutos.',range:`A previsão vai até ${(FC?.end||'').split('-').reverse().join('/')}. Escolhe um dia até essa data.`,empty:'Não encontrei valores para essa hora.'}[e?.code]||'A recolha falhou. Podes tentar outra vez.';S.src={k:'man',at:want,need:keys(),set:[],msg:m}}

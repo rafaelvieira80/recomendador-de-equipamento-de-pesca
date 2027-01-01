@@ -1,0 +1,62 @@
+name: GitHub Pages
+# Renova a previsão (fontes abertas, sem Windguru) e põe a app no GitHub Pages.
+# Não faz nada enquanto o Pages não estiver ligado: Settings > Pages > Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 5,17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    outputs:
+      ligado: ${{ steps.p.outputs.ligado }}
+    steps:
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ligado=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          echo "ligado=$ligado" >> "$GITHUB_OUTPUT"
+          [ "$ligado" = true ] || echo "::notice::O GitHub Pages ainda não está ligado. Liga-o em Settings > Pages > Source: GitHub Actions."
+  publicar:
+    needs: verificar
+    if: needs.verificar.outputs.ligado == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - id: c
+        uses: actions/configure-pages@v6
+      - run: pip install -q eccodes numpy
+      - name: Recolher a previsão
+        env:
+          SITIO: ${{ steps.c.outputs.base_url }}
+        run: |
+          mkdir site
+          cp index.html site/
+          for i in 1 2 3; do
+            python recolha.py site/previsao.json && exit 0
+            sleep 60
+          done
+          echo "::warning::A recolha falhou. Mantém-se a previsão anterior, se existir."
+          curl -fsS "$SITIO/previsao.json" -o site/previsao.json || rm -f site/previsao.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: d
+        uses: actions/deploy-pages@v5
